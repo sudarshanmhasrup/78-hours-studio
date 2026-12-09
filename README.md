@@ -9,13 +9,14 @@ save the image. It runs fully in the browser and can be installed on a phone as 
 Open https://sudarshanmhasrup.github.io/78-hours-studio/ on the phone, then use the browser menu's
 "Add to Home screen" (or "Install app").
 
-1. Paste a YouTube or YouTube Music song link and tap **Get**. The cover, song and artist fill in.
-2. Pick your photo.
-3. Choose a layout and a colour. Keep "Show Instagram safe area" on to see what Instagram covers.
-4. Tap **Share** to send the image straight to Instagram, or **Save image**.
+1. In YouTube Music, tap **Share** on a song and pick **78 Studio**. The cover, song and artist fill in.
+   (Or tap **Song** in the app and **Paste song link**.)
+2. Tap **Photo** and pick your photo.
+3. Tap a layout thumbnail and a colour dot.
+4. Tap **Share** to send it to Instagram, or the download button to save it.
 
-Every story you share or save is added to the **Weekly post** list (last 7 songs). Tap
-**Start a new week** to clear it.
+The frame button at the top shows what Instagram covers. **Weekly post** at the top switches to
+the weekly post, made from the last 7 songs you shared or saved.
 
 ## How it works
 

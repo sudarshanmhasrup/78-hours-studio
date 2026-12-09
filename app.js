@@ -145,26 +145,52 @@
     return '<div class="a" style="inset:0;background:radial-gradient(ellipse 80% 50% at 50% 0%,' + COLORS[S.color].tint + '55,transparent 70%),' + COLORS[S.color].deep + '"></div><div class="a" style="left:80px;right:80px;top:80px"><div class="lab">This week</div><div class="bb" style="font-size:110px;margin-top:14px">Shawty, This Is My Type</div><div style="margin-top:30px">' + rows + '</div></div><div class="a mono" style="left:80px;right:80px;bottom:60px;display:flex;justify-content:space-between;font-size:24px;color:#bdb8c6"><span>THE 78 HOURS</span><span>' + fmtDate(S.date) + "</span></div>";
   }
 
+  // Images and colours are CSS variables on #app, shared by the big preview and every thumbnail.
+  function setVars() {
+    var col = COLORS[S.color], r = $("app").style;
+    r.setProperty("--photo", S.photo); r.setProperty("--cover", S.cover); r.setProperty("--coverg", S.coverg);
+    r.setProperty("--grain", GRAIN); r.setProperty("--acc", col.acc); r.setProperty("--tape", col.tape);
+    r.setProperty("--glass", col.glass); r.setProperty("--disc", col.disc);
+  }
   function render() {
-    var col = COLORS[S.color], week = S.mode === "week";
+    var week = S.mode === "week";
+    setVars();
     stage.style.height = week ? "1350px" : "1920px";
-    stage.style.setProperty("--photo", S.photo);
-    stage.style.setProperty("--cover", S.cover);
-    stage.style.setProperty("--coverg", S.coverg);
-    stage.style.setProperty("--grain", GRAIN);
-    stage.style.setProperty("--acc", col.acc);
-    stage.style.setProperty("--tape", col.tape);
-    stage.style.setProperty("--glass", col.glass);
-    stage.style.setProperty("--disc", col.disc);
     stage.innerHTML = (week ? drawWeek() : DRAW[S.layout]()) + '<div class="grain"></div>';
-    $("safe").style.display = S.safe && !week ? "block" : "none";
+    $("safe").hidden = !S.safe || week;
+    document.body.classList.toggle("week", week);
+    renderMinis();
     fit();
+    remember();
+  }
+  var minisKey = "";
+  function renderMinis() {
+    var key = [S.photo.length, S.cover.length, S.color, S.title, S.artist, S.album, S.place, S.label].join("|");
+    var strip = $("layouts");
+    if (!strip.children.length) {
+      strip.innerHTML = LAYOUTS.map(function (l) {
+        return '<button type="button" class="mini" data-v="' + l[0] + '" aria-label="Layout ' + l[0] + ": " + l[1] + '"><div class="stage"></div></button>';
+      }).join("");
+    }
+    if (key !== minisKey) {
+      minisKey = key;
+      [].forEach.call(strip.children, function (b) { b.firstChild.innerHTML = DRAW[b.getAttribute("data-v")](); });
+    }
+    [].forEach.call(strip.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === S.layout); });
+    [].forEach.call($("colors").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === S.color); });
   }
   function fit() {
-    var wrap = $("wrap"), w = wrap.clientWidth, h = S.mode === "week" ? 1350 : 1920;
+    var wrap = $("wrap"), pv = wrap.parentNode, h = S.mode === "week" ? 1350 : 1920;
+    var w = Math.min(pv.clientWidth - 24, (pv.clientHeight - 16) * 1080 / h);
     var sc = w / 1080;
+    wrap.style.width = w + "px"; wrap.style.height = h * sc + "px";
     stage.style.transform = "scale(" + sc + ")";
-    wrap.style.height = h * sc + "px";
+  }
+  function remember() {
+    try { localStorage.setItem("s78.prefs", JSON.stringify({ layout: S.layout, color: S.color, safe: S.safe })); } catch (e) { }
+  }
+  function recall() {
+    try { var p = JSON.parse(localStorage.getItem("s78.prefs") || "{}"); if (p.layout && DRAW[p.layout]) S.layout = p.layout; if (COLORS[p.color]) S.color = p.color; if (typeof p.safe === "boolean") S.safe = p.safe; } catch (e) { }
   }
 
   /* ---------- history (for the weekly post) ---------- */
@@ -199,9 +225,18 @@
       .catch(function () { return loadImg("https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"); })
       .then(function (i) { S.coverImg = i; processCover(); })
       .catch(function () { status("Couldn't get the cover. Add it with “Cover image”."); });
-    Promise.all([meta, img]).then(function () { status(S.title ? "Got it: " + S.title + " by " + S.artist : "Got the cover. Type the song name."); render(); });
+    Promise.all([meta, img]).then(function () {
+      status(S.title ? S.title + " · " + S.artist : "Got the cover. Type the song name.");
+      render(); updateBar();
+      if (S.title) closeSheet();
+      if (!S.photoImg) pulse("photoBtn");
+    });
   }
-  function status(t) { $("status").textContent = t; }
+  var toastTimer;
+  function status(t) {
+    var el = $("status"); el.textContent = t; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove("show"); }, 3500);
+  }
 
   /* ---------- export ---------- */
   function makeBlob() {
@@ -233,17 +268,17 @@
   }
 
   /* ---------- UI ---------- */
-  function chips(el, items, key, onPick) {
-    el.innerHTML = items.map(function (it) {
-      return '<button type="button" class="chip" data-v="' + it[0] + '">' + it[1] + "</button>";
-    }).join("");
-    el.addEventListener("click", function (e) {
-      var b = e.target.closest(".chip"); if (!b) return;
-      S[key] = b.getAttribute("data-v"); mark(el, S[key]); onPick && onPick(); render();
-    });
-    mark(el, S[key]);
+  function openSheet() { $("sheet").classList.add("open"); $("scrim").hidden = false; }
+  function closeSheet() { $("sheet").classList.remove("open"); $("scrim").hidden = true; }
+  function pulse(id) { var b = $(id); b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
+  function updateBar() {
+    $("songLbl").textContent = S.title ? S.title : "Song";
+    $("songBtn").classList.toggle("done", !!S.title);
+    $("photoBtn").classList.toggle("done", !!S.photoImg);
+    $("weekCount").textContent = Math.min(history().length, 7);
+    $("weekBtn").textContent = S.mode === "week" ? "Daily story" : "Weekly post";
   }
-  function mark(el, v) { [].forEach.call(el.children, function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-v") === v); }); }
+  function linkFrom(text) { var m = /https?:\/\/\S+/.exec(text || ""); return m ? m[0] : ""; }
 
   function readFile(input, cb) {
     var f = input.files && input.files[0]; if (!f) return;
@@ -252,32 +287,54 @@
   }
 
   function init() {
-    chips($("layouts"), LAYOUTS.map(function (l) { return [l[0], l[0] + " · " + l[1]]; }), "layout");
-    chips($("colors"), Object.keys(COLORS).map(function (k) { return [k, '<i style="background:' + (COLORS[k].tint || "#888") + '"></i>' + (k === "bw" ? "B&amp;W" : k)]; }), "color", processPhoto);
-    chips($("modes"), [["story", "Daily story"], ["week", "Weekly post"]], "mode", function () {
-      document.body.classList.toggle("week", S.mode === "week");
+    recall();
+    $("colors").innerHTML = Object.keys(COLORS).map(function (k) {
+      var bg = COLORS[k].tint || "linear-gradient(135deg,#f2f2f2 50%,#111 50%)";
+      return '<button type="button" class="dot" data-v="' + k + '" aria-label="' + (k === "bw" ? "Black and white" : k) + '" style="background:' + bg + '"></button>';
+    }).join("");
+    $("colors").addEventListener("click", function (e) {
+      var b = e.target.closest(".dot"); if (!b) return;
+      S.color = b.getAttribute("data-v"); processPhoto(); render();
+    });
+    $("layouts").addEventListener("click", function (e) {
+      var b = e.target.closest(".mini"); if (!b) return;
+      S.layout = b.getAttribute("data-v"); render();
     });
 
-    $("photo").addEventListener("change", function () { readFile(this, function (i) { S.photoImg = i; processPhoto(); render(); status("Photo added."); }); });
-    $("coverFile").addEventListener("change", function () { readFile(this, function (i) { S.coverImg = i; processCover(); render(); status("Cover added."); }); });
-    $("fetch").addEventListener("click", fetchSong);
-    $("link").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); fetchSong(); } });
+    $("songBtn").addEventListener("click", openSheet);
+    $("scrim").addEventListener("click", closeSheet);
+    $("done").addEventListener("click", closeSheet);
+    $("paste").addEventListener("click", function () {
+      if (!navigator.clipboard || !navigator.clipboard.readText) { $("link").focus(); status("Long-press the box and paste."); return; }
+      navigator.clipboard.readText().then(function (t) { $("link").value = linkFrom(t) || t; fetchSong(); })
+        .catch(function () { $("link").focus(); status("Long-press the box and paste."); });
+    });
+    $("link").addEventListener("input", function () { if (videoId(this.value)) fetchSong(); });
+    $("photo").addEventListener("change", function () { readFile(this, function (i) { S.photoImg = i; processPhoto(); render(); updateBar(); }); });
+    $("coverFile").addEventListener("change", function () { readFile(this, function (i) { S.coverImg = i; processCover(); render(); }); });
     ["title", "artist", "album", "place", "label"].forEach(function (k) {
-      $(k).addEventListener("input", function () { S[k] = this.value; render(); });
+      $(k).addEventListener("input", function () { S[k] = this.value; render(); updateBar(); });
     });
     $("date").valueAsDate = S.date;
     $("date").addEventListener("change", function () { if (this.valueAsDate) { S.date = this.valueAsDate; render(); } });
-    $("safeToggle").addEventListener("change", function () { S.safe = this.checked; render(); });
+    $("safeBtn").addEventListener("click", function () { S.safe = !S.safe; this.setAttribute("aria-pressed", S.safe); render(); });
+    $("safeBtn").setAttribute("aria-pressed", S.safe);
+    $("weekBtn").addEventListener("click", function () { S.mode = S.mode === "week" ? "story" : "week"; render(); updateBar(); });
     $("share").addEventListener("click", function () { exportImg(true); });
     $("save").addEventListener("click", function () { exportImg(false); });
     $("clearWeek").addEventListener("click", function () {
       try { localStorage.removeItem("s78.history"); } catch (e) { }
-      $("weekCount").textContent = "0"; render(); status("Weekly list cleared.");
+      render(); updateBar(); status("New week started.");
     });
-    $("weekCount").textContent = Math.min(history().length, 7);
     window.addEventListener("resize", fit);
 
-    processPhoto(); processCover(); render();
+    processPhoto(); processCover(); render(); updateBar();
+
+    // Opened from the share menu of YouTube Music (share target) or with ?url=...
+    var q = new URLSearchParams(location.search), shared = linkFrom([q.get("url"), q.get("text"), q.get("title")].join(" "));
+    if (shared) { history.replaceState(null, "", location.pathname); $("link").value = shared; fetchSong(); }
+    else if (!S.title) pulse("songBtn");
+
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () { });
   }
   document.addEventListener("DOMContentLoaded", init);
