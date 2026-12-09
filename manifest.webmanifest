@@ -1,6 +1,6 @@
 {
-  "name": "78 Hours Studio",
-  "short_name": "78 Studio",
+  "name": "Liner Notes by The 78 Hours",
+  "short_name": "Liner Notes",
   "description": "Make song-of-the-day stories and a weekly post for The 78 Hours.",
   "start_url": "./",
   "scope": "./",

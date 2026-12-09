@@ -153,11 +153,26 @@
     r.setProperty("--grain", GRAIN); r.setProperty("--acc", col.acc); r.setProperty("--tape", col.tape);
     r.setProperty("--glass", col.glass); r.setProperty("--disc", col.disc);
   }
+  // Weekend carousel, slide 1: a fan of the week's covers as prints. 1080x1350.
+  function drawMain() {
+    var h = S.weekList || [], n = h.length, col = COLORS[S.color];
+    var cards = h.map(function (x, i) {
+      var t = n === 1 ? 0.5 : i / (n - 1), w = n > 5 ? 300 : 360;
+      var left = 70 + t * (1080 - 140 - w), rot = (t - 0.5) * (n > 1 ? 30 : 0), top = 560 + Math.pow(Math.abs(t - 0.5) * 2, 2) * 70;
+      return '<div class="a print" style="left:' + left.toFixed(0) + "px;top:" + top.toFixed(0) + "px;width:" + w + "px;padding:16px 16px 54px;transform:rotate(" + rot.toFixed(1) + 'deg);z-index:' + (i + 1) + '"><div style="aspect-ratio:1;background:url(' + x.thumb + ') center/cover"></div><div class="mono" style="position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#15121c;font-size:20px;letter-spacing:.15em">' + ("0" + (i + 1)).slice(-2) + "</div></div>";
+    }).join("");
+    return '<div class="a" style="inset:0;background:radial-gradient(ellipse 90% 55% at 50% 62%,' + (col.tint || "#666666") + '66,transparent 70%),' + col.deep + '"></div>' +
+      '<div class="a" style="left:80px;right:80px;top:90px"><div class="lab">The 78 Hours · Week ' + esc(S.weekNo || "") + '</div>' +
+      '<div class="bb" style="font-size:150px;line-height:.86;margin-top:22px">Shawty, This<br>Is My Type</div></div>' +
+      '<div class="a" style="right:80px;top:100px;width:150px;height:150px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 3px,#1c1c1c 3px 6px);box-shadow:0 10px 40px rgba(0,0,0,.6)"><div style="position:absolute;inset:50px;border-radius:50%;background:' + (col.tint || "#888") + ';display:grid;place-items:center;font-family:\'Bebas Neue\',sans-serif;font-size:30px;color:#fff">78</div></div>' +
+      cards +
+      '<div class="a mono" style="left:80px;right:80px;bottom:70px;display:flex;justify-content:space-between;align-items:center;font-size:26px;letter-spacing:.12em;text-transform:uppercase;color:#d6d0e2"><span>' + n + " song" + (n === 1 ? "" : "s") + " · " + esc(S.weekRange || "") + '</span><span style="color:var(--acc)">Swipe &#8594;</span></div>';
+  }
   function render() {
-    var week = S.mode === "week";
+    var week = S.mode !== "story";
     setVars();
     stage.style.height = week ? "1350px" : "1920px";
-    stage.innerHTML = (week ? drawWeek() : DRAW[S.layout]()) + '<div class="grain"></div>';
+    stage.innerHTML = (S.mode === "main" ? drawMain() : week ? drawWeek() : DRAW[S.layout]()) + '<div class="grain"></div>';
     $("safe").hidden = !S.safe || week;
     document.body.classList.toggle("week", week);
     renderMinis();
@@ -181,7 +196,7 @@
     [].forEach.call($("colors").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === S.color); });
   }
   function fit() {
-    var wrap = $("wrap"), pv = wrap.parentNode, h = S.mode === "week" ? 1350 : 1920;
+    var wrap = $("wrap"), pv = wrap.parentNode, h = S.mode !== "story" ? 1350 : 1920;
     var w = Math.min(pv.clientWidth - 24, (pv.clientHeight - 16) * 1080 / h);
     var sc = w / 1080;
     wrap.style.width = w + "px"; wrap.style.height = h * sc + "px";
@@ -240,7 +255,7 @@
 
   /* ---------- export ---------- */
   function makeBlob() {
-    var h = S.mode === "week" ? 1350 : 1920;
+    var h = S.mode !== "story" ? 1350 : 1920;
     var opts = { width: 1080, height: h, pixelRatio: 1, cacheBust: false, style: { transform: "none" } };
     return document.fonts.ready
       .then(function () { return htmlToImage.toBlob(stage, opts); })

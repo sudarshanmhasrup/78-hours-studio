@@ -152,7 +152,7 @@
   }
   function review() {
     var missing = P.items.filter(function (it) { return !it.photoImg; }).length;
-    $("mkInfo").textContent = P.items.length + " stories + 1 weekend post" + (missing ? ". " + missing + " day" + (missing > 1 ? "s have" : " has") + " no photo yet (a dark background is used)." : ".");
+    $("mkInfo").textContent = P.items.length + " stories + a weekend carousel of " + (P.items.length + 1) + " slides" + (missing ? ". " + missing + " day" + (missing > 1 ? "s have" : " has") + " no photo yet (a dark background is used)." : ".");
     $("mkSheet").classList.add("open"); $("scrim").hidden = false;
   }
   function exitPlan() {
@@ -171,31 +171,45 @@
 
   /* ---------- step 3: make the week ---------- */
   function thumb(img) {
-    var c = A.canvas(200, 200), x = c.getContext("2d");
-    if (img) { var s = Math.min(img.naturalWidth, img.naturalHeight); x.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 200, 200); }
-    else { x.fillStyle = "#222"; x.fillRect(0, 0, 200, 200); }
+    var c = A.canvas(400, 400), x = c.getContext("2d");
+    if (img) { var s = Math.min(img.naturalWidth, img.naturalHeight); x.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 400, 400); }
+    else { x.fillStyle = "#222"; x.fillRect(0, 0, 400, 400); }
     return c.toDataURL("image/jpeg", .85);
+  }
+  // A 4:5 feed slide (1080x1350) cut from the story: the story keeps its content between y 250 and 1580.
+  function feedSlide(blob) {
+    return createImageBitmap(blob).then(function (bmp) {
+      var c = A.canvas(1080, 1350);
+      c.getContext("2d").drawImage(bmp, 0, 240, 1080, 1350, 0, 0, 1080, 1350);
+      return new Promise(function (res) { c.toBlob(res, "image/png"); });
+    });
   }
   function makeWeek() {
     keep();
     var btn = $("mkGo"); btn.disabled = true;
     var zip = new JSZip(), root = "week-" + P.week + "-content/", chain = Promise.resolve();
+    function two(n) { return ("0" + n).slice(-2); }
     P.items.forEach(function (it, i) {
       chain = chain.then(function () {
         btn.textContent = "Making day " + (i + 1) + " of " + P.items.length + "...";
         load(i);
-        return A.makeBlob().then(function (b) { zip.file(root + "day-wise-stories/day-" + (i + 1) + "-" + iso(it.date) + "-" + slug(it.title) + ".png", b); });
+        return A.makeBlob().then(function (b) {
+          var name = "day-" + (i + 1) + "-" + iso(it.date) + "-" + slug(it.title) + ".png";
+          zip.file(root + "day-wise-stories/" + name, b);
+          return feedSlide(b).then(function (f) { zip.file(root + "weekend-post/" + two(i + 2) + "-" + slug(it.title) + ".png", f); });
+        });
       });
     });
     return chain.then(function () {
-      btn.textContent = "Making the weekend post...";
-      var last = P.items[P.items.length - 1];
-      S.mode = "week"; S.date = last.date; S.color = P.items[0].color;
+      btn.textContent = "Making the main post...";
+      var first = P.items[0], last = P.items[P.items.length - 1];
+      S.mode = "main"; S.date = last.date; S.color = first.color; S.weekNo = P.week;
+      S.weekRange = A.fmtDate(first.date) + (P.items.length > 1 ? " – " + A.fmtDate(last.date) : "");
       S.weekList = P.items.map(function (it) { return { title: it.title, artist: it.artist, thumb: thumb(it.coverImg) }; });
-      A.processPhoto(); A.render();
+      A.render();
       return A.makeBlob();
     }).then(function (b) {
-      zip.file(root + "weekend-post/week-" + P.week + "-post.png", b);
+      zip.file(root + "weekend-post/01-main.png", b);
       btn.textContent = "Packing the zip...";
       return zip.generateAsync({ type: "blob" });
     }).then(function (z) {
