@@ -25,7 +25,7 @@ the weekly post, made from the last 7 songs you shared or saved.
    tick songs yourself, and set the date of day 1.
 2. Tap **Style each day**. For each day pick a photo, a layout and a colour, then **Next day**.
 3. After the last day, tap **Download week**. You get `week-N-content.zip` with
-   `day-wise-stories/` (one story per song) and `weekend-post/` (a carousel: `01-main.png`, a fan of the week's covers, then one 4:5 slide per
+   `day-wise-stories/` (one story per song) and `weekend-post/` (a carousel: `01-main.png`, a fan of the week's covers over day 1's photo, then one 4:5 slide per
    song, cut from that song's story so it keeps the same look).
 
 The playlist is read every morning by a GitHub Action (`.github/workflows/playlist.yml`) into

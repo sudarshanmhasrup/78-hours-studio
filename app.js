@@ -161,7 +161,10 @@
       var left = 70 + t * (1080 - 140 - w), rot = (t - 0.5) * (n > 1 ? 30 : 0), top = 560 + Math.pow(Math.abs(t - 0.5) * 2, 2) * 70;
       return '<div class="a print" style="left:' + left.toFixed(0) + "px;top:" + top.toFixed(0) + "px;width:" + w + "px;padding:16px 16px 54px;transform:rotate(" + rot.toFixed(1) + 'deg);z-index:' + (i + 1) + '"><div style="aspect-ratio:1;background:url(' + x.thumb + ') center/cover"></div><div class="mono" style="position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#15121c;font-size:20px;letter-spacing:.15em">' + ("0" + (i + 1)).slice(-2) + "</div></div>";
     }).join("");
-    return '<div class="a" style="inset:0;background:radial-gradient(ellipse 90% 55% at 50% 62%,' + (col.tint || "#666666") + '66,transparent 70%),' + col.deep + '"></div>' +
+    var back = S.photoImg
+      ? '<div class="bg"></div><div class="a" style="inset:0;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.15) 40%,rgba(0,0,0,.2) 60%,rgba(0,0,0,.8))"></div>'
+      : '<div class="a" style="inset:0;background:radial-gradient(ellipse 90% 55% at 50% 62%,' + (col.tint || "#666666") + '66,transparent 70%),' + col.deep + '"></div>';
+    return back +
       '<div class="a" style="left:80px;right:80px;top:90px"><div class="lab">The 78 Hours · Week ' + esc(S.weekNo || "") + '</div>' +
       '<div class="bb" style="font-size:150px;line-height:.86;margin-top:22px">Shawty, This<br>Is My Type</div></div>' +
       '<div class="a" style="right:80px;top:100px;width:150px;height:150px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 3px,#1c1c1c 3px 6px);box-shadow:0 10px 40px rgba(0,0,0,.6)"><div style="position:absolute;inset:50px;border-radius:50%;background:' + (col.tint || "#888") + ';display:grid;place-items:center;font-family:\'Bebas Neue\',sans-serif;font-size:30px;color:#fff">78</div></div>' +
