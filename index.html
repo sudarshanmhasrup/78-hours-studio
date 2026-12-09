@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>78 Hours Studio</title>
+<meta name="description" content="Make song-of-the-day stories and a weekly post for The 78 Hours.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="layouts.css">
+<style>
+:root{--ink:#0b0b0d;--panel:#16161a;--line:#2a2a30;--paper:#ece7df;--mute:#9a96a0;--acc:#b9a6ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--paper);font-family:"DM Sans",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:20px}
+@media(min-width:820px){main{grid-template-columns:380px 1fr;align-items:start}.preview{position:sticky;top:16px}}
+h1{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:40px;letter-spacing:.04em;margin:0}
+.preview{min-width:0}
+#wrap{position:relative;width:100%;max-width:380px;margin:0 auto;overflow:hidden;border-radius:10px;border:1px solid var(--line)}
+#safe{position:absolute;inset:0;pointer-events:none}
+#safe::before,#safe::after{content:"";position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,rgba(255,80,80,.28) 0 6px,rgba(255,80,80,.12) 6px 12px);border-color:rgba(255,80,80,.8);border-style:dashed;border-width:0}
+#safe::before{top:0;height:13.02%;border-bottom-width:1px}
+#safe::after{bottom:0;height:17.71%;border-top-width:1px}
+.controls{display:grid;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0}
+.card h2{margin:0;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:700}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input[type=text],input[type=url],input[type=date]{width:100%;background:#0e0e11;border:1px solid var(--line);border-radius:8px;color:var(--paper);padding:11px 12px;font:inherit;font-size:16px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px}
+.row>*{min-width:0}
+.row input{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--paper);color:#111;border:0;border-radius:8px;padding:11px 16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--paper);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.file{display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed var(--line);border-radius:8px;padding:12px;color:var(--paper);font-size:15px;cursor:pointer}
+.file input{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chips.wrap{flex-wrap:wrap}
+.chip{flex:none;background:#0e0e11;color:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;text-transform:capitalize;display:flex;gap:6px;align-items:center}
+.chip i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=true]{border-color:var(--acc);background:#221d33}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#status{font-size:14px;color:var(--mute);min-height:20px;margin:0}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);justify-content:center;margin-top:10px}
+body.week .story-only{display:none}
+body:not(.week) .week-only{display:none}
+.hint{font-size:13px;color:var(--mute);margin:0}
+</style>
+</head>
+<body>
+<main>
+  <div class="preview">
+    <h1>78 Hours Studio</h1>
+    <div id="wrap"><div id="stage"></div><div id="safe"></div></div>
+    <label class="toggle story-only"><input type="checkbox" id="safeToggle" checked> Show Instagram safe area (red = covered by Instagram)</label>
+  </div>
+
+  <div class="controls">
+    <div class="card"><div class="chips" id="modes"></div></div>
+
+    <div class="card story-only">
+      <h2>Song</h2>
+      <div class="row"><input type="url" id="link" placeholder="Paste YouTube Music link" inputmode="url" aria-label="YouTube Music link"><button class="btn" id="fetch" type="button">Get</button></div>
+      <label>Song<input type="text" id="title" autocomplete="off"></label>
+      <label>Artist<input type="text" id="artist" autocomplete="off"></label>
+      <div class="two">
+        <label>Album (optional)<input type="text" id="album" autocomplete="off"></label>
+        <label>Place (optional)<input type="text" id="place" autocomplete="off"></label>
+      </div>
+      <div class="two">
+        <label>Label<input type="text" id="label" value="Song of the day" autocomplete="off"></label>
+        <label>Date<input type="date" id="date"></label>
+      </div>
+    </div>
+
+    <div class="card story-only">
+      <h2>Images</h2>
+      <label class="file"><input type="file" id="photo" accept="image/*">Pick your photo</label>
+      <label class="file"><input type="file" id="coverFile" accept="image/*">Cover image (if the link didn't get one)</label>
+    </div>
+
+    <div class="card story-only"><h2>Layout</h2><div class="chips wrap" id="layouts"></div></div>
+    <div class="card"><h2>Colour</h2><div class="chips" id="colors"></div></div>
+
+    <div class="card week-only">
+      <h2>Weekly post</h2>
+      <p class="hint">Uses the last <b id="weekCount">0</b> of 7 songs you saved as stories.</p>
+      <button class="btn ghost" id="clearWeek" type="button">Start a new week</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="share" type="button">Share</button>
+      <button class="btn ghost" id="save" type="button">Save image</button>
+    </div>
+    <p id="status" role="status"></p>
+  </div>
+</main>
+<script src="vendor/html-to-image.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
