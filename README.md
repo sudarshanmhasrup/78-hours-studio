@@ -29,11 +29,12 @@ the weekly post, made from the last 7 songs you shared or saved.
 
 The playlist is read every morning by a GitHub Action (`.github/workflows/playlist.yml`) into
 `data/playlist.json`, because the phone's browser can't read YouTube directly. Run the action
-by hand on GitHub to pick up new songs at once.
+by hand on GitHub to pick up new songs at once. With the GitHub key saved, opening **Plan week**
+runs it automatically, and new songs appear in the list about a minute later.
 
 Each finished week is logged in `data/songs.json` (which songs, which dates), so posted songs
 move to "Already posted". Writing the log from the phone needs a fine-grained GitHub token with
-access to only this repo and **Contents: Read and write**; paste it under **GitHub sync** in the
+access to only this repo, with **Contents** and **Actions** set to **Read and write**; paste it under **GitHub sync** in the
 planner. It's stored only on that phone. Without it, the log stays on the phone.
 
 ## How it works
