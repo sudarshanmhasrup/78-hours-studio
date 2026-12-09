@@ -203,7 +203,10 @@
     return chain.then(function () {
       btn.textContent = "Making the main post...";
       var first = P.items[0], last = P.items[P.items.length - 1];
-      S.mode = "main"; S.date = last.date; S.color = first.color; S.weekNo = P.week;
+      // Main post: day 1's photo and colour (or the first day that has a photo).
+      var withPhoto = P.items.filter(function (it) { return it.photoImg; })[0] || first;
+      S.mode = "main"; S.date = last.date; S.color = withPhoto.color; S.weekNo = P.week;
+      S.photoImg = withPhoto.photoImg; A.processPhoto();
       S.weekRange = A.fmtDate(first.date) + (P.items.length > 1 ? " – " + A.fmtDate(last.date) : "");
       S.weekList = P.items.map(function (it) { return { title: it.title, artist: it.artist, thumb: thumb(it.coverImg) }; });
       A.render();
