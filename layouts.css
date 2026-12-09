@@ -54,3 +54,10 @@
 .stage .wk-row .c{width:104px;height:104px;background-size:cover;background-position:center;flex:none}
 .stage .wk-row .tt{font-size:40px;font-weight:700;line-height:1.1}
 .stage .wk-row .ar{font-size:26px;letter-spacing:.18em;text-transform:uppercase;color:#bdb8c6;margin-top:4px}
+.stage .dense .wk-row{padding:10px 0;gap:24px}
+.stage .dense .wk-row .c{width:84px;height:84px}
+.stage .dense .wk-row .tt{font-size:34px}
+.stage .dense2 .wk-row{padding:6px 0}
+.stage .dense2 .wk-row .c{width:64px;height:64px}
+.stage .dense2 .wk-row .tt{font-size:28px}
+.stage .dense2 .wk-row .ar{font-size:20px}

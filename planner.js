@@ -1,0 +1,225 @@
+/* Week planner: pick songs from the playlist, style each day, download one zip for the week,
+   and log the songs in data/songs.json on GitHub. */
+(function () {
+  "use strict";
+  var REPO = "sudarshanmhasrup/78-hours-studio";
+  var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
+  var API = "https://api.github.com/repos/" + REPO + "/contents/data/songs.json";
+  var A, S, $ = function (id) { return document.getElementById(id); };
+  var P = { songs: [], log: { weeks: [] }, sha: null, picked: [], items: [], idx: 0, active: false };
+
+  function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function token() { try { return localStorage.getItem("s78.token") || ""; } catch (e) { return ""; } }
+  function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function unb64(s) { return decodeURIComponent(escape(atob(s.replace(/\s/g, "")))); }
+  function slug(s) { return String(s || "song").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+
+  /* ---------- data ---------- */
+  function getJSON(path) {
+    return fetch(RAW + path + "?t=" + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .catch(function () { return fetch(path + "?t=" + Date.now()).then(function (r) { return r.json(); }); });
+  }
+  function loadLog() {
+    var t = token();
+    if (t) {
+      return fetch(API + "?t=" + Date.now(), { headers: { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status === 401 ? "bad-token" : "github " + r.status); return r.json(); })
+        .then(function (j) { P.sha = j.sha; P.log = JSON.parse(unb64(j.content)); })
+        .catch(function (e) { A.status(e.message === "bad-token" ? "GitHub key isn't working. Add it again." : "Couldn't reach GitHub. Showing the last saved log."); return fallbackLog(); });
+    }
+    return getJSON("data/songs.json").then(function (j) { P.log = j; }).catch(fallbackLog);
+  }
+  function fallbackLog() { try { P.log = JSON.parse(localStorage.getItem("s78.log")) || P.log; } catch (e) { } }
+  function saveLog() {
+    try { localStorage.setItem("s78.log", JSON.stringify(P.log)); } catch (e) { }
+    var t = token();
+    if (!t) return Promise.resolve("local");
+    var body = { message: "Log week " + P.log.weeks[P.log.weeks.length - 1].week, content: b64(JSON.stringify(P.log, null, 2) + "\n") };
+    if (P.sha) body.sha = P.sha;
+    return fetch(API, { method: "PUT", headers: { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error("github " + r.status); return r.json(); })
+      .then(function (j) { P.sha = j.content.sha; return "github"; });
+  }
+  function postedMap() {
+    var m = {};
+    (P.log.weeks || []).forEach(function (w) { (w.days || []).forEach(function (d) { m[d.videoId] = { week: w.week, date: d.date }; }); });
+    return m;
+  }
+
+  /* ---------- step 1: pick songs ---------- */
+  function openPlanner() {
+    $("planner").hidden = false; document.body.classList.add("noscroll");
+    $("plList").innerHTML = '<p class="hint">Loading your playlist...</p>';
+    var d = addDays(new Date(), 1); $("plStart").valueAsDate = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    $("plKey").textContent = token() ? "GitHub sync on" : "GitHub sync off";
+    Promise.all([getJSON("data/playlist.json").then(function (j) { P.songs = j.songs || []; }).catch(function () { P.songs = []; }), loadLog()])
+      .then(drawList);
+  }
+  function closePlanner() { $("planner").hidden = true; document.body.classList.remove("noscroll"); }
+  function nextWeek() { return (P.log.weeks || []).length + 1; }
+  function drawList() {
+    var posted = postedMap();
+    $("plTitle").textContent = "Plan week " + nextWeek();
+    if (!P.songs.length) { $("plList").innerHTML = '<p class="hint">No songs yet. The playlist is read once a day, so new songs show up by the next morning.</p>'; countPicked(); return; }
+    var fresh = P.songs.filter(function (s) { return !posted[s.videoId]; });
+    var done = P.songs.filter(function (s) { return posted[s.videoId]; });
+    function row(s) {
+      var p = posted[s.videoId], on = P.picked.indexOf(s.videoId) > -1;
+      return '<label class="song' + (p ? " old" : "") + '"><input type="checkbox" data-id="' + s.videoId + '"' + (on ? " checked" : "") + '>' +
+        '<img src="https://i.ytimg.com/vi/' + s.videoId + '/default.jpg" alt="" loading="lazy">' +
+        '<span><b>' + esc(s.title) + "</b><small>" + esc(s.artist) + (p ? " · posted week " + p.week : "") + "</small></span></label>";
+    }
+    $("plList").innerHTML =
+      (fresh.length ? '<h3>Next up (' + fresh.length + ")</h3>" + fresh.map(row).join("") : '<p class="hint">Every song in the playlist is posted. Add more songs to the playlist.</p>') +
+      (done.length ? '<h3>Already posted</h3>' + done.map(row).join("") : "");
+    countPicked();
+  }
+  function countPicked() {
+    var n = P.picked.length;
+    $("plCount").textContent = n ? n + " picked" : "Pick songs";
+    $("plNext").disabled = !n;
+  }
+
+  /* ---------- step 2: style each day ---------- */
+  function coverFor(id) {
+    return A.loadImg("https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg")
+      .then(function (i) { if (i.naturalWidth < 200) throw 0; return i; })
+      .catch(function () { return A.loadImg("https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"); })
+      .catch(function () { return null; });
+  }
+  function startStyling() {
+    var start = $("plStart").valueAsDate || addDays(new Date(), 1);
+    start = new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
+    var byId = {}; P.songs.forEach(function (s) { byId[s.videoId] = s; });
+    P.items = P.picked.map(function (id, i) {
+      var s = byId[id];
+      return { videoId: id, title: s.title, artist: s.artist, date: addDays(start, i), layout: S.layout, color: S.color, photoImg: null, coverImg: null };
+    });
+    P.week = nextWeek(); P.active = true; P.idx = 0;
+    closePlanner(); document.body.classList.add("plan");
+    A.status("Loading covers...");
+    Promise.all(P.items.map(function (it) { return coverFor(it.videoId).then(function (i) { it.coverImg = i; }); }))
+      .then(function () { load(0); A.status("Day 1: pick a photo, layout and colour."); });
+  }
+  function keep() {
+    var it = P.items[P.idx]; if (!it) return;
+    it.photoImg = S.photoImg; it.layout = S.layout; it.color = S.color; it.label = S.label;
+  }
+  function load(i) {
+    P.idx = i; var it = P.items[i];
+    S.mode = "story"; S.weekList = null;
+    S.title = it.title; S.artist = it.artist; S.album = ""; S.place = ""; S.date = it.date;
+    S.photoImg = it.photoImg; S.coverImg = it.coverImg; S.layout = it.layout; S.color = it.color;
+    A.processPhoto(); A.processCover(); A.render();
+    $("planDay").textContent = "Day " + (i + 1) + " of " + P.items.length;
+    $("planSong").textContent = it.title + " · " + A.fmtDate(it.date);
+    $("planPrev").disabled = i === 0;
+    $("planNext").textContent = i === P.items.length - 1 ? "Done" : "Next day";
+    $("photoBtn").classList.toggle("done", !!S.photoImg);
+  }
+  function go(d) {
+    keep();
+    var n = P.idx + d;
+    if (n >= P.items.length) { review(); return; }
+    if (n >= 0) load(n);
+  }
+  function review() {
+    var missing = P.items.filter(function (it) { return !it.photoImg; }).length;
+    $("mkInfo").textContent = P.items.length + " stories + 1 weekend post" + (missing ? ". " + missing + " day" + (missing > 1 ? "s have" : " has") + " no photo yet (a dark background is used)." : ".");
+    $("mkSheet").classList.add("open"); $("scrim").hidden = false;
+  }
+  function exitPlan() {
+    if (!confirmExit()) return;
+    P.active = false; document.body.classList.remove("plan");
+    S.weekList = null; S.mode = "story"; A.render(); A.updateBar();
+  }
+  function confirmExit() {
+    // in-page confirm: a second tap within 3 seconds
+    var b = $("planExit");
+    if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Exit"; return true; }
+    b.dataset.armed = "1"; b.textContent = "Tap again to exit";
+    setTimeout(function () { delete b.dataset.armed; b.textContent = "Exit"; }, 3000);
+    return false;
+  }
+
+  /* ---------- step 3: make the week ---------- */
+  function thumb(img) {
+    var c = A.canvas(200, 200), x = c.getContext("2d");
+    if (img) { var s = Math.min(img.naturalWidth, img.naturalHeight); x.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 200, 200); }
+    else { x.fillStyle = "#222"; x.fillRect(0, 0, 200, 200); }
+    return c.toDataURL("image/jpeg", .85);
+  }
+  function makeWeek() {
+    keep();
+    var btn = $("mkGo"); btn.disabled = true;
+    var zip = new JSZip(), root = "week-" + P.week + "-content/", chain = Promise.resolve();
+    P.items.forEach(function (it, i) {
+      chain = chain.then(function () {
+        btn.textContent = "Making day " + (i + 1) + " of " + P.items.length + "...";
+        load(i);
+        return A.makeBlob().then(function (b) { zip.file(root + "day-wise-stories/day-" + (i + 1) + "-" + iso(it.date) + "-" + slug(it.title) + ".png", b); });
+      });
+    });
+    return chain.then(function () {
+      btn.textContent = "Making the weekend post...";
+      var last = P.items[P.items.length - 1];
+      S.mode = "week"; S.date = last.date; S.color = P.items[0].color;
+      S.weekList = P.items.map(function (it) { return { title: it.title, artist: it.artist, thumb: thumb(it.coverImg) }; });
+      A.processPhoto(); A.render();
+      return A.makeBlob();
+    }).then(function (b) {
+      zip.file(root + "weekend-post/week-" + P.week + "-post.png", b);
+      btn.textContent = "Packing the zip...";
+      return zip.generateAsync({ type: "blob" });
+    }).then(function (z) {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(z); a.download = "week-" + P.week + "-content.zip";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+      P.log.weeks = P.log.weeks || [];
+      P.log.weeks.push({ week: P.week, made: iso(new Date()), days: P.items.map(function (it) { return { date: iso(it.date), videoId: it.videoId, title: it.title, artist: it.artist }; }) });
+      return saveLog().then(function (where) {
+        return where === "github" ? "Saved week " + P.week + " and logged the songs on GitHub." : "Saved week " + P.week + ". Songs logged on this phone only (GitHub sync is off).";
+      }, function () { return "Saved week " + P.week + ", but GitHub logging failed. It's kept on this phone."; });
+    }).then(function (msg) {
+      $("mkSheet").classList.remove("open"); $("scrim").hidden = true;
+      P.active = false; P.picked = []; document.body.classList.remove("plan");
+      S.weekList = null; S.mode = "story"; A.render(); A.updateBar();
+      A.status(msg);
+    }).catch(function (e) {
+      A.status("Couldn't make the week: " + (e && e.message ? e.message : e));
+      S.mode = "story"; S.weekList = null; A.render();
+    }).then(function () { btn.disabled = false; btn.textContent = "Download week"; });
+  }
+
+  /* ---------- wiring ---------- */
+  window.S78Planner = function () {
+    A = window.S78; S = A.S;
+    $("weekBtn").addEventListener("click", openPlanner);
+    $("plClose").addEventListener("click", closePlanner);
+    $("plList").addEventListener("change", function (e) {
+      var id = e.target.getAttribute("data-id"); if (!id) return;
+      var i = P.picked.indexOf(id);
+      if (e.target.checked && i < 0) P.picked.push(id); else if (!e.target.checked && i > -1) P.picked.splice(i, 1);
+      countPicked();
+    });
+    $("plAuto").addEventListener("click", function () {
+      var posted = postedMap();
+      P.picked = P.songs.filter(function (s) { return !posted[s.videoId]; }).slice(0, 7).map(function (s) { return s.videoId; });
+      drawList();
+    });
+    $("plNext").addEventListener("click", startStyling);
+    $("planPrev").addEventListener("click", function () { go(-1); });
+    $("planNext").addEventListener("click", function () { go(1); });
+    $("planExit").addEventListener("click", exitPlan);
+    $("mkGo").addEventListener("click", makeWeek);
+    $("mkBack").addEventListener("click", function () { $("mkSheet").classList.remove("open"); $("scrim").hidden = true; });
+    $("scrim").addEventListener("click", function () { $("mkSheet").classList.remove("open"); });
+    $("keySave").addEventListener("click", function () {
+      var v = $("keyIn").value.trim();
+      try { if (v) localStorage.setItem("s78.token", v); else localStorage.removeItem("s78.token"); } catch (e) { }
+      $("keyIn").value = ""; $("plKey").textContent = v ? "GitHub sync on" : "GitHub sync off";
+      loadLog().then(drawList); A.status(v ? "GitHub key saved on this phone." : "GitHub key removed.");
+    });
+  };
+})();

@@ -18,10 +18,31 @@ Open https://sudarshanmhasrup.github.io/78-hours-studio/ on the phone, then use 
 The frame button at the top shows what Instagram covers. **Weekly post** at the top switches to
 the weekly post, made from the last 7 songs you shared or saved.
 
+
+## Plan a week
+
+1. Tap **Plan week**. Your playlist shows up, newest unposted songs first. Tap **Pick next 7** or
+   tick songs yourself, and set the date of day 1.
+2. Tap **Style each day**. For each day pick a photo, a layout and a colour, then **Next day**.
+3. After the last day, tap **Download week**. You get `week-N-content.zip` with
+   `day-wise-stories/` (one story per song) and `weekend-post/` (one post with all the songs).
+
+The playlist is read every morning by a GitHub Action (`.github/workflows/playlist.yml`) into
+`data/playlist.json`, because the phone's browser can't read YouTube directly. Run the action
+by hand on GitHub to pick up new songs at once.
+
+Each finished week is logged in `data/songs.json` (which songs, which dates), so posted songs
+move to "Already posted". Writing the log from the phone needs a fine-grained GitHub token with
+access to only this repo and **Contents: Read and write**; paste it under **GitHub sync** in the
+planner. It's stored only on that phone. Without it, the log stays on the phone.
+
 ## How it works
 
 - `index.html`: the page and controls.
 - `app.js`: photo tinting, cover fetching, the 16 layouts, the weekly post, and export.
+- `planner.js`: the week planner (playlist, per-day styling, zip, song log).
+- `scripts/fetch-playlist.mjs`: reads the playlist for the GitHub Action.
+- `vendor/jszip.min.js`: builds the week zip ([JSZip](https://stuk.github.io/jszip/) 3.10.1).
 - `layouts.css`: styles for the 1080x1920 story and the 1080x1350 weekly post.
 - `vendor/html-to-image.js`: turns the layout into a PNG ([html-to-image](https://github.com/bubkoo/html-to-image) 1.11.11).
 - `fonts/`: local copies of the Google Fonts used, so exports and offline use work.

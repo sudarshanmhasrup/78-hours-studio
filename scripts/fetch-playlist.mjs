@@ -1,0 +1,58 @@
+// Reads the public YouTube playlist and writes data/playlist.json (videoId, title, artist).
+// Runs in GitHub Actions (Node 20+). The phone's browser can't read YouTube directly.
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+
+const PLAYLIST = process.env.PLAYLIST_ID || "PLAMB__mjd5RU";
+const OUT = "data/playlist.json";
+const API = "https://www.youtube.com/youtubei/v1/browse?prettyPrint=false";
+const CONTEXT = { client: { clientName: "WEB", clientVersion: "2.20241201.00.00", hl: "en" } };
+
+function walk(node, ids, tokens) {
+  if (Array.isArray(node)) { node.forEach((n) => walk(n, ids, tokens)); return; }
+  if (!node || typeof node !== "object") return;
+  for (const [k, v] of Object.entries(node)) {
+    if (k === "videoId" && typeof v === "string" && /^[\w-]{11}$/.test(v)) ids.push(v);
+    else if (k === "continuationCommand" && v && v.token) tokens.push(v.token);
+    else walk(v, ids, tokens);
+  }
+}
+
+async function browse(body) {
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ context: CONTEXT, ...body }) });
+  if (!r.ok) throw new Error("browse " + r.status);
+  return r.json();
+}
+
+async function playlistIds() {
+  const seen = new Set(), order = [], used = new Set();
+  let queue = [{ browseId: "VL" + PLAYLIST }];
+  for (let page = 0; page < 60 && queue.length; page++) {
+    const ids = [], tokens = [];
+    walk(await browse(queue.shift()), ids, tokens);
+    let fresh = 0;
+    for (const id of ids) if (!seen.has(id)) { seen.add(id); order.push(id); fresh++; }
+    if (!fresh && page > 0) continue;
+    for (const t of tokens) if (!used.has(t)) { used.add(t); queue.push({ continuation: t }); }
+  }
+  return order;
+}
+
+async function meta(id) {
+  const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
+  if (!r.ok) return null;
+  const j = await r.json();
+  return { videoId: id, title: j.title || "", artist: (j.author_name || "").replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "") };
+}
+
+const old = await readFile(OUT, "utf8").then(JSON.parse).catch(() => ({ songs: [] }));
+const known = new Map(old.songs.map((s) => [s.videoId, s]));
+const ids = await playlistIds();
+if (!ids.length) throw new Error("No songs found. Is the playlist public?");
+const songs = [];
+for (const id of ids) {
+  const s = known.get(id) || (await meta(id));
+  if (s) songs.push(s);
+}
+await mkdir("data", { recursive: true });
+await writeFile(OUT, JSON.stringify({ playlistId: PLAYLIST, updated: new Date().toISOString().slice(0, 10), songs }, null, 2) + "\n");
+console.log(`${songs.length} songs`);

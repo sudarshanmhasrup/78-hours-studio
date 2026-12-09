@@ -1,7 +1,7 @@
 // Caches the app so it opens offline. Bump VERSION when any file changes.
-const VERSION = "s78-v3";
+const VERSION = "s78-v5";
 const FILES = [
-  "./", "index.html", "app.js", "layouts.css", "manifest.webmanifest",
+  "./", "index.html", "app.js", "planner.js", "layouts.css", "manifest.webmanifest", "vendor/jszip.min.js",
   "vendor/html-to-image.js", "fonts/fonts.css",
   "fonts/BebasNeue-400-normal.woff2", "fonts/DMSans-400-normal.woff2", "fonts/DMSans-700-normal.woff2",
   "fonts/InstrumentSerif-400-normal.woff2", "fonts/InstrumentSerif-400-italic.woff2",

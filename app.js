@@ -138,11 +138,12 @@
   };
 
   function drawWeek() {
-    var h = history().slice(-7);
+    var h = S.weekList || history().slice(-7);
     var rows = h.length ? h.map(function (x, i) {
       return '<div class="wk-row"><div class="n">' + (i + 1) + '</div><div class="c" style="background-image:url(' + x.thumb + ')"></div><div><div class="tt">' + esc(x.title) + '</div><div class="ar">' + esc(x.artist) + "</div></div></div>";
     }).join("") : '<div class="tiny" style="margin-top:40px">Save a story first. Each saved story is added here.</div>';
-    return '<div class="a" style="inset:0;background:radial-gradient(ellipse 80% 50% at 50% 0%,' + COLORS[S.color].tint + '55,transparent 70%),' + COLORS[S.color].deep + '"></div><div class="a" style="left:80px;right:80px;top:80px"><div class="lab">This week</div><div class="bb" style="font-size:110px;margin-top:14px">Shawty, This Is My Type</div><div style="margin-top:30px">' + rows + '</div></div><div class="a mono" style="left:80px;right:80px;bottom:60px;display:flex;justify-content:space-between;font-size:24px;color:#bdb8c6"><span>THE 78 HOURS</span><span>' + fmtDate(S.date) + "</span></div>";
+    var dense = h.length > 7 ? " dense" + (h.length > 9 ? " dense2" : "") : "";
+    return '<div class="a" style="inset:0;background:radial-gradient(ellipse 80% 50% at 50% 0%,' + (COLORS[S.color].tint || "#555555") + '55,transparent 70%),' + COLORS[S.color].deep + '"></div><div class="a' + dense + '" style="left:80px;right:80px;top:80px"><div class="lab">This week</div><div class="bb" style="font-size:110px;margin-top:14px">Shawty, This Is My Type</div><div style="margin-top:30px">' + rows + '</div></div><div class="a mono" style="left:80px;right:80px;bottom:60px;display:flex;justify-content:space-between;font-size:24px;color:#bdb8c6"><span>THE 78 HOURS</span><span>' + fmtDate(S.date) + "</span></div>";
   }
 
   // Images and colours are CSS variables on #app, shared by the big preview and every thumbnail.
@@ -202,7 +203,6 @@
     var h = history().filter(function (e) { return e.title !== S.title || e.artist !== S.artist; });
     h.push({ title: S.title, artist: S.artist, date: S.date.toISOString(), thumb: c.toDataURL("image/jpeg", .85) });
     try { localStorage.setItem("s78.history", JSON.stringify(h.slice(-14))); } catch (e) { }
-    $("weekCount").textContent = Math.min(h.length, 7);
   }
 
   /* ---------- YouTube link ---------- */
@@ -275,8 +275,6 @@
     $("songLbl").textContent = S.title ? S.title : "Song";
     $("songBtn").classList.toggle("done", !!S.title);
     $("photoBtn").classList.toggle("done", !!S.photoImg);
-    $("weekCount").textContent = Math.min(history().length, 7);
-    $("weekBtn").textContent = S.mode === "week" ? "Daily story" : "Weekly post";
   }
   function linkFrom(text) { var m = /https?:\/\/\S+/.exec(text || ""); return m ? m[0] : ""; }
 
@@ -310,7 +308,7 @@
         .catch(function () { $("link").focus(); status("Long-press the box and paste."); });
     });
     $("link").addEventListener("input", function () { if (videoId(this.value)) fetchSong(); });
-    $("photo").addEventListener("change", function () { readFile(this, function (i) { S.photoImg = i; processPhoto(); render(); updateBar(); }); });
+    $("photo").addEventListener("change", function () { var inp = this; readFile(inp, function (i) { S.photoImg = i; processPhoto(); render(); updateBar(); inp.value = ""; }); });
     $("coverFile").addEventListener("change", function () { readFile(this, function (i) { S.coverImg = i; processCover(); render(); }); });
     ["title", "artist", "album", "place", "label"].forEach(function (k) {
       $(k).addEventListener("input", function () { S[k] = this.value; render(); updateBar(); });
@@ -319,13 +317,8 @@
     $("date").addEventListener("change", function () { if (this.valueAsDate) { S.date = this.valueAsDate; render(); } });
     $("safeBtn").addEventListener("click", function () { S.safe = !S.safe; this.setAttribute("aria-pressed", S.safe); render(); });
     $("safeBtn").setAttribute("aria-pressed", S.safe);
-    $("weekBtn").addEventListener("click", function () { S.mode = S.mode === "week" ? "story" : "week"; render(); updateBar(); });
     $("share").addEventListener("click", function () { exportImg(true); });
     $("save").addEventListener("click", function () { exportImg(false); });
-    $("clearWeek").addEventListener("click", function () {
-      try { localStorage.removeItem("s78.history"); } catch (e) { }
-      render(); updateBar(); status("New week started.");
-    });
     window.addEventListener("resize", fit);
 
     processPhoto(); processCover(); render(); updateBar();
@@ -336,6 +329,12 @@
     else if (!S.title) pulse("songBtn");
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () { });
+    if (window.S78Planner) window.S78Planner();
   }
+  // Shared with planner.js (the week planner).
+  window.S78 = {
+    S: S, render: render, fit: fit, processPhoto: processPhoto, processCover: processCover, loadImg: loadImg,
+    makeBlob: makeBlob, status: status, fmtDate: fmtDate, updateBar: updateBar, readFile: readFile, canvas: canvas
+  };
   document.addEventListener("DOMContentLoaded", init);
 })();
