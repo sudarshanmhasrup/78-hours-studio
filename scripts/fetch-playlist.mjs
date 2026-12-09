@@ -54,5 +54,7 @@ for (const id of ids) {
   if (s) songs.push(s);
 }
 await mkdir("data", { recursive: true });
-await writeFile(OUT, JSON.stringify({ playlistId: PLAYLIST, updated: new Date().toISOString().slice(0, 10), songs }, null, 2) + "\n");
+const same = JSON.stringify(songs) === JSON.stringify(old.songs);
+const updated = same && old.updated ? old.updated : new Date().toISOString().slice(0, 10);
+await writeFile(OUT, JSON.stringify({ playlistId: PLAYLIST, updated, songs }, null, 2) + "\n");
 console.log(`${songs.length} songs`);
