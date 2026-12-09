@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- Source of the app icon: render at 512x512 with headless Chrome, served over http. -->
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+html,body{margin:0;width:512px;height:512px;overflow:hidden;background:#0b0b0d}
+.bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#2a1a5e,#0b0b0d 75%)}
+.rec{position:absolute;left:56px;top:56px;width:400px;height:400px;border-radius:50%;
+  background:repeating-radial-gradient(circle at 50% 50%,#0d0d10 0 3px,#1d1d22 3px 5px);
+  box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 0 0 4px #000}
+.shine{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 10%,rgba(255,255,255,.12) 14%,transparent 20% 60%,rgba(255,255,255,.1) 64%,transparent 70%)}
+.lbl{position:absolute;left:125px;top:125px;width:150px;height:150px;border-radius:50%;background:#6a4bc0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f1ecff;font-family:"Bebas Neue",sans-serif;box-shadow:inset 0 0 0 4px rgba(255,255,255,.15)}
+.n{font-size:78px;line-height:.8}
+.r{font-size:15px;letter-spacing:.3em;margin-left:.3em;color:#d9ccff}
+.hole{position:absolute;left:192px;top:192px;width:16px;height:16px;border-radius:50%;background:#0b0b0d;display:none}
+</style></head>
+<body><div class="bg"></div><div class="rec"><div class="shine"></div><div class="lbl"><div class="n">78</div><div class="r">RPM</div></div></div></body></html>
