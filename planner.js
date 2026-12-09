@@ -55,7 +55,32 @@
     var d = addDays(new Date(), 1); $("plStart").valueAsDate = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     $("plKey").textContent = token() ? "GitHub sync on" : "GitHub sync off";
     Promise.all([getJSON("data/playlist.json").then(function (j) { P.songs = j.songs || []; }).catch(function () { P.songs = []; }), loadLog()])
-      .then(drawList);
+      .then(drawList).then(refreshPlaylist);
+  }
+  // Ask GitHub to read the playlist now, then watch for new songs for up to 2 minutes.
+  var refreshTimer;
+  function refreshPlaylist() {
+    var t = token(); if (!t) return;
+    var h = { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" };
+    fetch("https://api.github.com/repos/" + REPO + "/actions/workflows/playlist.yml/dispatches", { method: "POST", headers: h, body: JSON.stringify({ ref: "main" }) })
+      .then(function (r) {
+        if (!r.ok) { A.status("Couldn't refresh the playlist. The GitHub key needs Actions: Read and write."); return; }
+        $("plSync").textContent = "Checking the playlist for new songs...";
+        var before = P.songs.map(function (s) { return s.videoId; }).join(), tries = 0;
+        clearInterval(refreshTimer);
+        refreshTimer = setInterval(function () {
+          if (++tries > 12 || $("planner").hidden) { clearInterval(refreshTimer); $("plSync").textContent = ""; return; }
+          fetch("https://api.github.com/repos/" + REPO + "/contents/data/playlist.json?t=" + Date.now(), { headers: h })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              var songs = JSON.parse(unb64(j.content)).songs || [];
+              if (songs.map(function (s) { return s.videoId; }).join() !== before) {
+                P.songs = songs; drawList(); clearInterval(refreshTimer);
+                $("plSync").textContent = "Playlist updated."; setTimeout(function () { $("plSync").textContent = ""; }, 3000);
+              }
+            }).catch(function () { });
+        }, 10000);
+      }).catch(function () { });
   }
   function closePlanner() { $("planner").hidden = true; document.body.classList.remove("noscroll"); }
   function nextWeek() { return (P.log.weeks || []).length + 1; }

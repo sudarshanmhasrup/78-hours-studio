@@ -159,10 +159,11 @@ details .grid{display:grid;gap:10px}
     <label class="f">Day 1 is<input type="date" id="plStart"></label>
     <button class="pill" id="plAuto" type="button">Pick next 7</button>
   </div>
+  <p class="hint" id="plSync" style="padding:0 16px;margin:0 0 6px" role="status"></p>
   <div id="plList"></div>
   <details class="pl-key">
     <summary id="plKey">GitHub sync off</summary>
-    <p class="hint">Logs which songs you posted in the app's repo. One-time setup: on GitHub, create a fine-grained token with access to only <b>78-hours-studio</b> and <b>Contents: Read and write</b>, then paste it here. It stays on this phone.</p>
+    <p class="hint">Logs which songs you posted in the app's repo. One-time setup: on GitHub, create a fine-grained token with access to only <b>78-hours-studio</b> with <b>Contents</b> and <b>Actions</b> set to <b>Read and write</b>, then paste it here. It stays on this phone.</p>
     <p class="hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create the token on GitHub</a></p>
     <div class="row2"><input type="password" id="keyIn" placeholder="github_pat_..." autocomplete="off" aria-label="GitHub token"><button class="pill" id="keySave" type="button">Save</button></div>
   </details>
