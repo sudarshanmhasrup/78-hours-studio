@@ -50,7 +50,7 @@
 
   /* ---------- manual songs (not in the playlist) ---------- */
   function ytId(u) {
-    var m = String(u || "").match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})/);
+    var m = String(u || "").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})/);
     return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(String(u || "").trim()) ? u.trim() : "");
   }
   function isYt(id) { return /^[A-Za-z0-9_-]{11}$/.test(id) && id.indexOf("m-") !== 0; }
@@ -63,20 +63,34 @@
   }
   function addManual() {
     var q = $("mTitle").value.trim(), btn = $("mAdd");
-    if (!q) { A.status("Type a song name."); return; }
-    btn.disabled = true; A.status("Finding " + q + "...");
-    var viaLink = ytId(q);
-    var look = viaLink ? Promise.resolve(null) :
-      fetch("https://itunes.apple.com/search?media=music&entity=song&limit=1&term=" + encodeURIComponent(q))
+    if (!q) { A.status("Paste a song link or type a name."); return; }
+    var url = (/https?:\/\/\S+/.exec(q) || [""])[0], vid = ytId(url || q);
+    btn.disabled = true; A.status("Getting the song...");
+    var look;
+    if (vid) { // same as the single-song screen: title and artist from YouTube, cover from its thumbnail
+      look = fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + vid))
+        .then(function (r) { return r.json(); })
+        .then(function (j) { return { videoId: vid, title: j.title || "", artist: (j.author_name || "").replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "") }; })
+        .catch(function () { return { videoId: vid, title: "", artist: "" }; });
+    } else {
+      look = fetch("https://itunes.apple.com/search?media=music&entity=song&limit=1&term=" + encodeURIComponent(q))
         .then(function (r) { return r.json(); })
         .then(function (j) { return j.results && j.results[0] ? j.results[0] : null; })
-        .catch(function () { return null; });
-    look.then(function (r) {
-      var id = viaLink || ("m-" + Date.now().toString(36));
-      var s = { videoId: id, manual: true, title: r ? r.trackName : (viaLink ? "Song" : q), artist: r ? r.artistName : "" };
-      if (r && r.artworkUrl100) s.cover = r.artworkUrl100.replace("100x100", "1000x1000");
-      var list = loadManual().filter(function (x) { return x.videoId !== id; }); list.push(s); saveManual(list);
-      P.songs = P.songs.filter(function (x) { return x.videoId !== id; }); P.songs.push(s);
+        .catch(function () { return null; })
+        .then(function (r) {
+          var s = { videoId: "m-" + Date.now().toString(36), title: r ? r.trackName : q, artist: r ? r.artistName : "" };
+          if (r && r.artworkUrl100) s.cover = r.artworkUrl100.replace("100x100", "1000x1000");
+          return s;
+        });
+    }
+    look.then(function (s) {
+      var id = s.videoId, known = P.songs.filter(function (x) { return x.videoId === id; })[0];
+      if (known) s = known; // already in the playlist or added before: just tick it
+      else {
+        s.manual = true; if (!s.title) s.title = "Song";
+        var list = loadManual().filter(function (x) { return x.videoId !== id; }); list.push(s); saveManual(list);
+        P.songs.push(s);
+      }
       if (P.picked.indexOf(id) < 0) P.picked.push(id);
       $("mTitle").value = ""; drawList();
       A.status("Added " + s.title + (s.artist ? " · " + s.artist : "") + ".");
