@@ -1,5 +1,5 @@
 // Caches the app so it opens offline. Bump VERSION when any file changes.
-const VERSION = "s78-v24";
+const VERSION = "s78-v25";
 const FILES = [
   "./", "index.html", "app.js", "planner.js", "layouts.css", "manifest.webmanifest", "vendor/jszip.min.js",
   "vendor/html-to-image.js", "fonts/fonts.css",
