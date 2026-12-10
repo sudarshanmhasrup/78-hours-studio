@@ -347,6 +347,21 @@
     else if (!S.title) pulse("songBtn");
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () { });
+    // Reload the whole app with the newest files (a home-screen app has no browser reload button).
+    function reloadApp() {
+      status("Reloading...");
+      var sw = "serviceWorker" in navigator ? navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }) : Promise.resolve();
+      var ch = window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : Promise.resolve();
+      Promise.all([sw, ch]).catch(function () { }).then(function () { location.reload(); });
+    }
+    $("reloadBtn").addEventListener("click", reloadApp);
+    $("plReload").addEventListener("click", reloadApp);
+    // Coming back to the app after a while: reload it, unless there is unsaved work on screen.
+    var hiddenAt = 0;
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { hiddenAt = Date.now(); return; }
+      if (hiddenAt && Date.now() - hiddenAt > 10 * 60 * 1000 && !document.body.classList.contains("plan") && $("planner").hidden && !S.title && !S.photoImg) location.reload();
+    });
     if (window.S78Planner) window.S78Planner();
   }
   // Shared with planner.js (the week planner).

@@ -131,6 +131,16 @@
         }, 10000);
       }).catch(function () { });
   }
+  // Re-read the playlist file now. With a GitHub key it also asks GitHub to re-read YouTube first.
+  function refreshNow() {
+    var btn = $("plRefresh"); btn.disabled = true; $("plSync").textContent = "Refreshing...";
+    getJSON("data/playlist.json").then(function (j) {
+      var n = P.songs.length; setSongs(j.songs || []); drawList();
+      $("plSync").textContent = P.songs.length === n ? "Up to date." : "Playlist updated.";
+      setTimeout(function () { $("plSync").textContent = ""; }, 3000);
+    }).catch(function () { $("plSync").textContent = "Couldn't refresh. Check your connection."; })
+      .then(function () { btn.disabled = false; refreshPlaylist(); });
+  }
   function closePlanner() { $("planner").hidden = true; document.body.classList.remove("noscroll"); }
   function nextWeek() { return (P.log.weeks || []).length + 1; }
   function drawList() {
@@ -314,6 +324,7 @@
     });
     $("mAdd").addEventListener("click", addManual);
     $("mTitle").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addManual(); } });
+    $("plRefresh").addEventListener("click", refreshNow);
     $("plNext").addEventListener("click", startStyling);
     $("planAdd").addEventListener("click", addDay);
     $("planPrev").addEventListener("click", function () { go(-1); });
