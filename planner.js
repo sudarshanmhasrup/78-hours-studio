@@ -241,7 +241,30 @@
     $("planPrev").disabled = i === 0;
     $("planNext").textContent = i === P.items.length - 1 ? "Done" : "Next day";
     $("photoBtn").classList.toggle("done", !!S.photoImg);
-    renderChips();
+    renderChips(); renderPhotos();
+  }
+  // Photos already used on other days: tap one to put it on this day too.
+  function smallThumb(img) {
+    if (!img._t) {
+      var c = A.canvas(96, 96), x = c.getContext("2d"), s = Math.min(img.naturalWidth, img.naturalHeight);
+      x.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 96, 96);
+      img._t = c.toDataURL("image/jpeg", .7);
+    }
+    return img._t;
+  }
+  function renderPhotos() {
+    var cur = P.items[P.idx], pool = [];
+    P.items.forEach(function (it) { if (it.photoImg && it.photoImg !== cur.photoImg && pool.indexOf(it.photoImg) < 0) pool.push(it.photoImg); });
+    P.pool = pool;
+    $("planPhotos").innerHTML = pool.length ? '<span class="ppl">Reuse a photo</span>' + pool.map(function (img, k) {
+      return '<button type="button" class="pp" data-k="' + k + '" aria-label="Use this photo" style="background-image:url(' + smallThumb(img) + ')"></button>';
+    }).join("") : "";
+  }
+  function reusePhoto(k) {
+    var img = (P.pool || [])[k]; if (!img) return;
+    var it = P.items[P.idx]; it.photoImg = img; S.photoImg = img;
+    A.processPhoto(); A.render(); A.updateBar(); $("photoBtn").classList.add("done");
+    renderChips(); renderPhotos(); A.status("Photo added to day " + (P.idx + 1) + ".");
   }
   // Day buttons: jump to any day. Ringed = has a photo.
   function renderChips() {
@@ -361,6 +384,7 @@
   /* ---------- wiring ---------- */
   window.S78Planner = function () {
     A = window.S78; S = A.S;
+    A.onPhoto = function () { if (P.active && P.items[P.idx]) { keep(); renderChips(); renderPhotos(); } };
     $("weekBtn").addEventListener("click", openPlanner);
     $("plClose").addEventListener("click", closePlanner);
     $("plList").addEventListener("change", function (e) {
@@ -382,6 +406,7 @@
     $("plNext").addEventListener("click", startStyling);
     $("planAdd").addEventListener("click", addDay);
     $("planSame").addEventListener("click", sameStyle);
+    $("planPhotos").addEventListener("click", function (e) { var b = e.target.closest(".pp"); if (b) reusePhoto(+b.getAttribute("data-k")); });
     $("planMix").addEventListener("click", mixStyles);
     $("planPhotoAll").addEventListener("click", photoAll);
     $("planChips").addEventListener("click", function (e) {

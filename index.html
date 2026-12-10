@@ -32,6 +32,11 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .chip{flex:none;min-width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px;padding:0 6px}
 .chip.on{background:var(--paper);color:#111;border-color:var(--paper);font-weight:700}
 .chip.done:not(.on){border-color:var(--hi);color:var(--hi)}
+#planPhotos{display:flex;gap:8px;align-items:center;padding:0 16px 8px;overflow-x:auto;scrollbar-width:none}
+#planPhotos:empty{display:none}
+#planPhotos::-webkit-scrollbar{display:none}
+.ppl{flex:none;font-size:12px;color:var(--mute);letter-spacing:.06em}
+.pp{flex:none;width:40px;height:40px;border-radius:8px;border:2px solid var(--line);background-size:cover;background-position:center;padding:0}
 #planRow .pill{flex:none;white-space:nowrap;font-size:13px;padding:6px 12px}
 .mv{margin-left:auto;display:flex;gap:4px;flex:none}
 .mv button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:11px;padding:0;color:var(--mute)}
@@ -157,6 +162,7 @@ details .grid{display:grid;gap:10px}
   <div id="planBar" class="plan-only"><div><b id="planDay">Day 1</b><span id="planSong"></span></div><button class="pill" id="planAdd" type="button">+ Add day</button></div>
 
   <div id="planRow" class="plan-only"><div id="planChips" aria-label="Days"></div><button class="pill" id="planSame" type="button">Same style</button><button class="pill" id="planMix" type="button">Mix</button><button class="pill" id="planPhotoAll" type="button">Photo for all</button></div>
+  <div id="planPhotos" class="plan-only" aria-label="Photos used on other days"></div>
 
   <div class="pv"><div id="wrap"><div id="stage" class="stage"></div><div id="safe"></div></div></div>
 
