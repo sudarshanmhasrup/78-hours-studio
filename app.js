@@ -438,7 +438,7 @@
         .catch(function () { $("link").focus(); status("Long-press the box and paste."); });
     });
     $("link").addEventListener("input", function () { if (videoId(this.value)) fetchSong(); });
-    $("photo").addEventListener("change", function () { var inp = this; readFile(inp, function (i) { S.photoImg = i; processPhoto(); render(); updateBar(); inp.value = ""; }); });
+    $("photo").addEventListener("change", function () { var inp = this; readFile(inp, function (i) { S.photoImg = i; processPhoto(); render(); updateBar(); inp.value = ""; if (window.S78 && window.S78.onPhoto) window.S78.onPhoto(); }); });
     $("coverFile").addEventListener("change", function () { readFile(this, function (i) { S.coverImg = i; processCover(); render(); }); });
     ["title", "artist", "album", "place", "label"].forEach(function (k) {
       $(k).addEventListener("input", function () { S[k] = this.value; render(); updateBar(); });
