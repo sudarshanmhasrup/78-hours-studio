@@ -48,13 +48,38 @@
     return m;
   }
 
+  /* ---------- manual songs (not in the playlist) ---------- */
+  function ytId(u) {
+    var m = String(u || "").match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(String(u || "").trim()) ? u.trim() : "");
+  }
+  function isYt(id) { return /^[A-Za-z0-9_-]{11}$/.test(id) && id.indexOf("m-") !== 0; }
+  function loadManual() { try { return JSON.parse(localStorage.getItem("s78.manual")) || []; } catch (e) { return []; } }
+  function saveManual(list) { try { localStorage.setItem("s78.manual", JSON.stringify(list)); } catch (e) { } }
+  // P.songs = playlist songs + manual songs the playlist doesn't already have.
+  function setSongs(list) {
+    var have = {}; list.forEach(function (s) { have[s.videoId] = 1; });
+    P.songs = list.concat(loadManual().filter(function (s) { return !have[s.videoId]; }));
+  }
+  function addManual() {
+    var title = $("mTitle").value.trim(), artist = $("mArtist").value.trim(), link = $("mLink").value.trim();
+    if (!title) { A.status("Add a song title."); return; }
+    var id = ytId(link) || ("m-" + Date.now().toString(36));
+    var s = { videoId: id, title: title, artist: artist, manual: true };
+    var list = loadManual().filter(function (x) { return x.videoId !== id; }); list.push(s); saveManual(list);
+    P.songs = P.songs.filter(function (x) { return x.videoId !== id; }); P.songs.push(s);
+    if (P.picked.indexOf(id) < 0) P.picked.push(id);
+    $("mTitle").value = ""; $("mArtist").value = ""; $("mLink").value = "";
+    drawList(); A.status("Added " + title + ".");
+  }
+
   /* ---------- step 1: pick songs ---------- */
   function openPlanner() {
     $("planner").hidden = false; document.body.classList.add("noscroll");
     $("plList").innerHTML = '<p class="hint">Loading your playlist...</p>';
     var d = addDays(new Date(), 1); $("plStart").valueAsDate = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     $("plKey").textContent = token() ? "GitHub sync on" : "GitHub sync off";
-    Promise.all([getJSON("data/playlist.json").then(function (j) { P.songs = j.songs || []; }).catch(function () { P.songs = []; }), loadLog()])
+    Promise.all([getJSON("data/playlist.json").then(function (j) { setSongs(j.songs || []); }).catch(function () { setSongs([]); }), loadLog()])
       .then(drawList).then(refreshPlaylist);
   }
   // Ask GitHub to read the playlist now, then watch for new songs for up to 2 minutes.
@@ -66,7 +91,7 @@
       .then(function (r) {
         if (!r.ok) { A.status("Couldn't refresh the playlist. The GitHub key needs Actions: Read and write."); return; }
         $("plSync").textContent = "Checking the playlist for new songs...";
-        var before = P.songs.map(function (s) { return s.videoId; }).join(), tries = 0;
+        var before = P.songs.filter(function (s) { return !s.manual; }).map(function (s) { return s.videoId; }).join(), tries = 0;
         clearInterval(refreshTimer);
         refreshTimer = setInterval(function () {
           if (++tries > 12 || $("planner").hidden) { clearInterval(refreshTimer); $("plSync").textContent = ""; return; }
@@ -75,7 +100,7 @@
             .then(function (j) {
               var songs = JSON.parse(unb64(j.content)).songs || [];
               if (songs.map(function (s) { return s.videoId; }).join() !== before) {
-                P.songs = songs; drawList(); clearInterval(refreshTimer);
+                setSongs(songs); drawList(); clearInterval(refreshTimer);
                 $("plSync").textContent = "Playlist updated."; setTimeout(function () { $("plSync").textContent = ""; }, 3000);
               }
             }).catch(function () { });
@@ -87,13 +112,13 @@
   function drawList() {
     var posted = postedMap();
     $("plTitle").textContent = "Plan week " + nextWeek();
-    if (!P.songs.length) { $("plList").innerHTML = '<p class="hint">No songs yet. The playlist is read once a day, so new songs show up by the next morning.</p>'; countPicked(); return; }
+    if (!P.songs.length) { $("plList").innerHTML = '<p class="hint">No songs yet. Add one above, or wait for the playlist to sync.</p>'; countPicked(); return; }
     var fresh = P.songs.filter(function (s) { return !posted[s.videoId]; });
     var done = P.songs.filter(function (s) { return posted[s.videoId]; });
     function row(s) {
       var p = posted[s.videoId], on = P.picked.indexOf(s.videoId) > -1;
       return '<label class="song' + (p ? " old" : "") + '"><input type="checkbox" data-id="' + s.videoId + '"' + (on ? " checked" : "") + '>' +
-        '<img src="https://i.ytimg.com/vi/' + s.videoId + '/default.jpg" alt="" loading="lazy">' +
+        (isYt(s.videoId) ? '<img src="https://i.ytimg.com/vi/' + s.videoId + '/default.jpg" alt="" loading="lazy">' : '<img alt="" style="visibility:hidden">') +
         '<span><b>' + esc(s.title) + "</b><small>" + esc(s.artist) + (p ? " · posted week " + p.week : "") + "</small></span></label>";
     }
     $("plList").innerHTML =
@@ -109,6 +134,7 @@
 
   /* ---------- step 2: style each day ---------- */
   function coverFor(id) {
+    if (!isYt(id)) return Promise.resolve(null);
     return A.loadImg("https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg")
       .then(function (i) { if (i.naturalWidth < 200) throw 0; return i; })
       .catch(function () { return A.loadImg("https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"); })
@@ -250,6 +276,7 @@
       P.picked = P.songs.filter(function (s) { return !posted[s.videoId]; }).slice(0, 7).map(function (s) { return s.videoId; });
       drawList();
     });
+    $("mAdd").addEventListener("click", addManual);
     $("plNext").addEventListener("click", startStyling);
     $("planPrev").addEventListener("click", function () { go(-1); });
     $("planNext").addEventListener("click", function () { go(1); });
