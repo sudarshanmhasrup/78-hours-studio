@@ -6,6 +6,9 @@
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var API = "https://api.github.com/repos/" + REPO + "/contents/data/songs.json";
   var A, S, $ = function (id) { return document.getElementById(id); };
+  // Missing element (an older cached page): skip it instead of stopping the rest of the setup.
+  var NOEL = { addEventListener: function () { }, classList: { add: function () { }, remove: function () { }, toggle: function () { } } };
+  function el(id) { return document.getElementById(id) || NOEL; }
   var P = { songs: [], log: { weeks: [] }, sha: null, picked: [], items: [], idx: 0, active: false };
 
   function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -385,36 +388,36 @@
   window.S78Planner = function () {
     A = window.S78; S = A.S;
     A.onPhoto = function () { if (P.active && P.items[P.idx]) { keep(); renderChips(); renderPhotos(); } };
-    $("weekBtn").addEventListener("click", openPlanner);
-    $("plClose").addEventListener("click", closePlanner);
-    $("plList").addEventListener("change", function (e) {
+    el("weekBtn").addEventListener("click", openPlanner);
+    el("plClose").addEventListener("click", closePlanner);
+    el("plList").addEventListener("change", function (e) {
       var id = e.target.getAttribute("data-id"); if (!id) return;
       var i = P.picked.indexOf(id);
       if (e.target.checked && i < 0) P.picked.push(id); else if (!e.target.checked && i > -1) P.picked.splice(i, 1);
       drawList();
     });
-    $("plAuto").addEventListener("click", function () {
+    el("plAuto").addEventListener("click", function () {
       var posted = postedMap();
       var avail = P.songs.filter(function (s) { return !posted[s.videoId]; }).map(function (s) { return s.videoId; });
       if (P.picked.length && P.picked.length >= avail.length) P.picked = [];
       else avail.forEach(function (id) { if (P.picked.indexOf(id) < 0) P.picked.push(id); });
       drawList();
     });
-    $("mAdd").addEventListener("click", addManual);
-    $("mTitle").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addManual(); } });
-    $("plRefresh").addEventListener("click", refreshNow);
-    $("plNext").addEventListener("click", startStyling);
-    $("planAdd").addEventListener("click", addDay);
-    $("planSame").addEventListener("click", sameStyle);
-    $("planPhotos").addEventListener("click", function (e) { var b = e.target.closest(".pp"); if (b) reusePhoto(+b.getAttribute("data-k")); });
-    $("planMix").addEventListener("click", mixStyles);
-    $("planPhotoAll").addEventListener("click", photoAll);
-    $("planChips").addEventListener("click", function (e) {
+    el("mAdd").addEventListener("click", addManual);
+    el("mTitle").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addManual(); } });
+    el("plRefresh").addEventListener("click", refreshNow);
+    el("plNext").addEventListener("click", startStyling);
+    el("planAdd").addEventListener("click", addDay);
+    el("planSame").addEventListener("click", sameStyle);
+    el("planPhotos").addEventListener("click", function (e) { var b = e.target.closest(".pp"); if (b) reusePhoto(+b.getAttribute("data-k")); });
+    el("planMix").addEventListener("click", mixStyles);
+    el("planPhotoAll").addEventListener("click", photoAll);
+    el("planChips").addEventListener("click", function (e) {
       var b = e.target.closest(".chip"); if (!b) return;
       keep(); load(+b.getAttribute("data-i"));
     });
-    $("plStart").addEventListener("change", saveDraft);
-    $("plList").addEventListener("click", function (e) {
+    el("plStart").addEventListener("change", saveDraft);
+    el("plList").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-act]"); if (!b) return;
       e.preventDefault();
       var id = b.getAttribute("data-id"), act = b.getAttribute("data-act"), i = P.picked.indexOf(id), t;
@@ -427,13 +430,13 @@
       }
       drawList();
     });
-    $("planPrev").addEventListener("click", function () { go(-1); });
-    $("planNext").addEventListener("click", function () { go(1); });
-    $("planExit").addEventListener("click", exitPlan);
-    $("mkGo").addEventListener("click", makeWeek);
-    $("mkBack").addEventListener("click", function () { $("mkSheet").classList.remove("open"); $("scrim").hidden = true; });
-    $("scrim").addEventListener("click", function () { $("mkSheet").classList.remove("open"); });
-    $("keySave").addEventListener("click", function () {
+    el("planPrev").addEventListener("click", function () { go(-1); });
+    el("planNext").addEventListener("click", function () { go(1); });
+    el("planExit").addEventListener("click", exitPlan);
+    el("mkGo").addEventListener("click", makeWeek);
+    el("mkBack").addEventListener("click", function () { $("mkSheet").classList.remove("open"); $("scrim").hidden = true; });
+    el("scrim").addEventListener("click", function () { $("mkSheet").classList.remove("open"); });
+    el("keySave").addEventListener("click", function () {
       var v = $("keyIn").value.trim();
       try { if (v) localStorage.setItem("s78.token", v); else localStorage.removeItem("s78.token"); } catch (e) { }
       $("keyIn").value = ""; $("plKey").textContent = v ? "GitHub sync on" : "GitHub sync off";
