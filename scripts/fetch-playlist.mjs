@@ -25,6 +25,20 @@ async function browse(body) {
   return r.json();
 }
 
+// Debug: which object types carry a video id, so the right ones can be picked.
+function probe(node, path, out) {
+  if (Array.isArray(node)) { node.forEach((n) => probe(n, path, out)); return; }
+  if (!node || typeof node !== "object") return;
+  for (const [k, v] of Object.entries(node)) {
+    if (v && typeof v === "object" && !Array.isArray(v) && (typeof v.videoId === "string" || typeof v.contentId === "string")) {
+      const id = v.videoId || v.contentId;
+      const key = path + ">" + k;
+      (out[key] = out[key] || []).push(id + (v.contentType ? ":" + v.contentType : ""));
+    }
+    probe(v, path + ">" + k, out);
+  }
+}
+
 async function playlistIds() {
   const seen = new Set(), order = [], used = new Set();
   let queue = [{ browseId: "VL" + PLAYLIST }];
@@ -49,7 +63,11 @@ async function meta(id) {
 const old = await readFile(OUT, "utf8").then(JSON.parse).catch(() => ({ songs: [] }));
 const known = new Map(old.songs.map((s) => [s.videoId, s]));
 const ids = await playlistIds();
-if (!ids.length) throw new Error("No songs found. Is the playlist public?");
+if (!ids.length) {
+  const out = {}; probe(await browse({ browseId: "VL" + PLAYLIST }), "", out);
+  for (const [k, v] of Object.entries(out)) console.log("PROBE", k.slice(-120), v.length, v.slice(0, 3).join(","));
+  throw new Error("No songs found. Is the playlist public?");
+}
 const songs = [];
 for (const id of ids) {
   const s = known.get(id) || (await meta(id));
