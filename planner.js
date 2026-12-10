@@ -167,18 +167,28 @@
       .catch(function () { return null; });
   }
   function startStyling() {
-    var start = $("plStart").valueAsDate || addDays(new Date(), 1);
-    start = new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
+    var adding = P.active, old = {};
+    if (adding) P.items.forEach(function (it) { old[it.videoId] = it; });
+    var start = adding && P.items[0] ? P.items[0].date : ($("plStart").valueAsDate || addDays(new Date(), 1));
+    if (!adding) start = new Date(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
     var byId = {}; P.songs.forEach(function (s) { byId[s.videoId] = s; });
+    var firstNew = -1;
     P.items = P.picked.map(function (id, i) {
-      var s = byId[id];
+      var s = byId[id], it = old[id];
+      if (it) { it.date = addDays(start, i); return it; }
+      if (firstNew < 0) firstNew = i;
       return { videoId: id, title: s.title, artist: s.artist, date: addDays(start, i), layout: S.layout, color: S.color, photoImg: null, coverImg: null };
     });
-    P.week = nextWeek(); P.active = true; P.idx = 0;
+    if (!adding) P.week = nextWeek();
+    P.active = true; P.idx = 0;
     closePlanner(); document.body.classList.add("plan");
     A.status("Loading covers...");
-    Promise.all(P.items.map(function (it) { return coverFor(it.videoId).then(function (i) { it.coverImg = i; }); }))
-      .then(function () { load(0); A.status("Day 1: pick a photo, layout and colour."); });
+    Promise.all(P.items.map(function (it) { return it.coverImg || coverFor(it.videoId).then(function (i) { it.coverImg = i; }); }))
+      .then(function () { var at = adding && firstNew > -1 ? firstNew : 0; load(at); A.status("Day " + (at + 1) + ": pick a photo, layout and colour."); });
+  }
+  // From the styling screen: go back to the song list to add more days. Days already styled are kept.
+  function addDay() {
+    keep(); $("planner").hidden = false; document.body.classList.add("noscroll"); drawList();
   }
   function keep() {
     var it = P.items[P.idx]; if (!it) return;
@@ -305,6 +315,7 @@
     $("mAdd").addEventListener("click", addManual);
     $("mTitle").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addManual(); } });
     $("plNext").addEventListener("click", startStyling);
+    $("planAdd").addEventListener("click", addDay);
     $("planPrev").addEventListener("click", function () { go(-1); });
     $("planNext").addEventListener("click", function () { go(1); });
     $("planExit").addEventListener("click", exitPlan);
