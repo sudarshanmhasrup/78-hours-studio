@@ -137,6 +137,116 @@
     "16": function () { return BG + SB + '<div class="a print" style="left:80px;top:280px;width:520px;transform:rotate(-7deg)"><div class="cv"></div></div><div class="tape" style="left:240px;top:256px;transform:rotate(-12deg)"></div><div class="a print" style="right:70px;top:700px;width:440px;transform:rotate(6deg)"><div class="pc"></div></div><div class="tape" style="right:190px;top:672px;transform:rotate(8deg)"></div><div class="a" style="left:80px;top:1010px;font-family:\'Permanent Marker\',cursive;font-size:62px;color:var(--acc);transform:rotate(-6deg);line-height:1.1;text-transform:lowercase">' + L() + '</div><div class="a" style="left:80px;right:80px;bottom:360px"><div class="bb" style="font-size:140px">' + T() + '</div><div class="tiny" style="margin-top:16px">' + A() + "</div></div>"; }
   };
 
+  /* ---------- more colours and layouts ---------- */
+  function hx(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function mixc(a, b, t) { var x = hx(a), y = hx(b); return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(x[i] + (y[i] - x[i]) * t); }).join(",") + ")"; }
+  function rgba(h, a) { var x = hx(h); return "rgba(" + x[0] + "," + x[1] + "," + x[2] + "," + a + ")"; }
+  function mk(tint, acc, deep) {
+    return {
+      tint: tint, acc: acc, deep: deep, tape: rgba(acc, .55), glass: rgba(deep, .62),
+      disc: "conic-gradient(from 10deg," + mixc(tint, "#ffffff", .75) + "," + mixc(tint, "#000000", .45) + " 12%," + mixc(tint, "#ffffff", .9) + " 25%," + tint + " 40%," + mixc(tint, "#ffffff", .8) + " 55%," + mixc(tint, "#000000", .6) + " 70%," + mixc(tint, "#ffffff", .88) + " 85%," + mixc(tint, "#ffffff", .75) + ")"
+    };
+  }
+  COLORS.saffron = mk("#e8741a", "#ffb066", "#3d1d08");
+  COLORS.gold = mk("#b8902a", "#f0d479", "#2e2408");
+  COLORS.rose = mk("#c2527a", "#f2a0bf", "#3a1024");
+  COLORS.sunset = mk("#d9486a", "#ffa07a", "#3a1228");
+  COLORS.plum = mk("#8e3b8e", "#e0a0e0", "#2e0f2e");
+  COLORS.indigo = mk("#3f3fbf", "#a0a0ff", "#14143d");
+  COLORS.cyan = mk("#1b9ac4", "#7ad6f2", "#0b2a38");
+  COLORS.emerald = mk("#2e8b57", "#7fe0a8", "#0d2e1d");
+  COLORS.lime = mk("#8fb52a", "#d4f06a", "#26300c");
+  COLORS.sepia = mk("#8a6a48", "#e0c49a", "#2a1f14");
+
+  LAYOUTS.push(["17", "Cassette"], ["18", "Vinyl sleeve"], ["19", "Neon"], ["20", "Postcard"], ["21", "Polaroid fan"], ["22", "Retro TV"],
+    ["23", "Jharokha"], ["24", "Poster"], ["25", "Spotlight"], ["26", "Equalizer"], ["27", "Split"], ["28", "Stamp"]);
+
+  function eqBars(n, seed, h) {
+    var out = "", i, v;
+    for (i = 0; i < n; i++) {
+      v = 0.18 + Math.abs(Math.sin(i * 1.9 + seed) * Math.cos(i * 0.55 + seed * 0.7)) * 0.82;
+      out += '<div style="flex:1;height:' + Math.round(v * h) + "px;border-radius:6px;background:" + (i < n * 0.42 ? "var(--acc)" : "rgba(255,255,255,.35)") + '"></div>';
+    }
+    return out;
+  }
+  var MARKER = "font-family:'Permanent Marker',cursive;";
+
+  var MORE = {
+    "17": function () { // cassette
+      return BG + SB + '<div class="a cv" style="left:300px;top:270px;width:480px;box-shadow:0 30px 80px rgba(0,0,0,.7)"></div>' +
+        '<div class="a" style="left:90px;top:830px;width:900px;height:600px;border-radius:40px;background:linear-gradient(#34303c,#17151c);border:3px solid rgba(255,255,255,.2);box-shadow:0 40px 100px rgba(0,0,0,.7);transform:rotate(-3deg)">' +
+        '<div class="a" style="left:60px;right:60px;top:56px;height:330px;background:#efeae0;border-radius:20px;overflow:hidden"><div style="height:46px;background:var(--acc)"></div><div style="padding:22px 36px;color:#15121c"><div style="' + MARKER + 'font-size:84px;line-height:.95">' + words(S.title, 2) + '</div><div class="mono" style="font-size:26px;letter-spacing:.2em;text-transform:uppercase;margin-top:14px">' + A() + '</div></div></div>' +
+        '<div class="a" style="left:230px;top:420px;width:440px;height:130px;border-radius:65px;background:#0b0a0e;border:3px solid rgba(255,255,255,.25)"><div class="a" style="left:22px;top:16px;width:92px;height:92px;border-radius:50%;border:12px solid #ddd;background:#222"></div><div class="a" style="right:22px;top:16px;width:92px;height:92px;border-radius:50%;border:12px solid #ddd;background:#222"></div></div></div>';
+    },
+    "18": function () { // vinyl sleeve
+      return BG + SB + '<div class="a" style="left:350px;top:370px;width:680px;height:680px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c0e 0 4px,#1b1b20 4px 7px);box-shadow:0 30px 80px rgba(0,0,0,.7)"><div class="a" style="left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:var(--acc)"><div class="a" style="inset:44%;border-radius:50%;background:#0b0a0e"></div></div></div>' +
+        '<div class="a cv" style="left:70px;top:330px;width:700px;box-shadow:0 30px 90px rgba(0,0,0,.8)"></div><div class="a center" style="top:1190px;padding:0 60px">' + block("c", 120) + "</div>";
+    },
+    "19": function () { // neon
+      return BG + '<div class="a" style="inset:0;background:rgba(0,0,0,.6)"></div><div class="a lab center" style="top:270px">' + L() + '</div>' +
+        '<div class="a" style="left:110px;top:350px;width:860px;height:860px;border:6px solid var(--acc);border-radius:36px;box-shadow:0 0 30px var(--acc),inset 0 0 30px var(--acc)"><div class="a cv" style="left:44px;top:44px;width:760px;border-radius:14px"></div></div>' +
+        '<div class="a center" style="top:1290px;padding:0 60px"><div class="bb" style="font-size:130px;color:#fff;text-shadow:0 0 18px var(--acc),0 0 60px var(--acc)">' + T() + '</div><div class="tiny" style="margin-top:18px;color:var(--acc);text-shadow:0 0 14px var(--acc)">' + A() + "</div></div>";
+    },
+    "20": function () { // postcard
+      return BG + SB + '<div class="a" style="left:70px;top:400px;width:940px;height:640px;background:#efeae0;color:#15121c;box-shadow:0 40px 100px rgba(0,0,0,.7);transform:rotate(-3deg)">' +
+        '<div class="a cv" style="left:34px;top:34px;width:420px"></div>' +
+        '<div class="a" style="left:490px;top:34px;width:2px;bottom:34px;background:#b9b2c4"></div>' +
+        '<div class="a" style="left:530px;top:40px;right:200px"><div class="mono" style="font-size:22px;letter-spacing:.25em;text-transform:uppercase;color:#6a6474">' + L() + '</div><div class="bb" style="font-size:84px;margin-top:14px">' + words(S.title, 3) + '</div></div>' +
+        '<div class="a" style="right:40px;top:40px;width:130px;height:156px;border:4px dashed #8d8896;padding:10px"><div class="cvg" style="width:100%"></div></div>' +
+        '<div class="a mono" style="left:530px;right:40px;bottom:36px;font-size:24px;line-height:2;text-transform:uppercase"><div style="border-bottom:2px solid #b9b2c4">' + A() + '</div><div style="border-bottom:2px solid #b9b2c4">' + fmtDate(S.date) + '</div><div style="border-bottom:2px solid #b9b2c4">' + esc(S.place || " ") + "</div></div></div>";
+    },
+    "21": function () { // polaroid fan
+      return BG + SB + '<div class="a print" style="left:70px;top:300px;width:460px;padding:20px 20px 80px;transform:rotate(-9deg)"><div class="cv"></div><div class="cap" style="font-size:20px;bottom:26px">' + AL() + '</div></div>' +
+        '<div class="a print" style="right:70px;top:420px;width:440px;padding:20px 20px 80px;transform:rotate(7deg)"><div class="pc"></div></div>' +
+        '<div class="a print" style="left:300px;top:760px;width:440px;padding:20px 20px 80px;transform:rotate(-2deg)"><div class="cvg"></div><div class="cap" style="font-size:20px;bottom:26px">' + fmtDate(S.date) + '</div></div>' +
+        '<div class="a center" style="top:1330px;padding:0 60px">' + block("c", 110) + "</div>";
+    },
+    "22": function () { // retro tv
+      return BG + SB + '<div class="a" style="left:90px;top:420px;width:900px;height:720px;border-radius:70px;background:linear-gradient(#5a4636,#3a2d22);box-shadow:0 40px 100px rgba(0,0,0,.7);border:4px solid rgba(255,255,255,.12)">' +
+        '<div class="a" style="left:50px;top:50px;width:620px;height:620px;border-radius:60px / 50px;background:var(--cover) center/cover;box-shadow:inset 0 0 60px rgba(0,0,0,.7),0 0 0 14px #1a1410;overflow:hidden"><div class="a" style="inset:0;background:repeating-linear-gradient(transparent 0 5px,rgba(0,0,0,.18) 5px 8px)"></div></div>' +
+        '<div class="a" style="right:50px;top:90px;width:150px;height:150px;border-radius:50%;background:radial-gradient(#8a7a68,#2a2018);border:6px solid #1a1410"></div><div class="a" style="right:50px;top:290px;width:150px;height:150px;border-radius:50%;background:radial-gradient(#8a7a68,#2a2018);border:6px solid #1a1410"></div>' +
+        '<div class="a" style="right:60px;top:500px;width:130px;height:70px;background:repeating-linear-gradient(90deg,#1a1410 0 6px,transparent 6px 16px)"></div></div>' +
+        '<div class="a center" style="top:1260px;padding:0 60px">' + block("c", 120) + "</div>";
+    },
+    "23": function () { // jharokha, an ornate arched window
+      var gold = "var(--acc)";
+      return '<div class="a" style="inset:0;background:' + COLORS[S.color].deep + '"></div><div class="a" style="inset:0;background:radial-gradient(circle at 50% 30%,' + rgba(COLORS[S.color].tint, .45) + ',transparent 60%)"></div>' +
+        '<div class="a" style="left:120px;width:840px;top:280px;height:930px;border-radius:420px 420px 20px 20px;border:14px solid ' + gold + ';box-shadow:0 0 60px ' + rgba(COLORS[S.color].acc, .35) + '"></div>' +
+        '<div class="a" style="left:152px;width:776px;top:312px;height:866px;border-radius:388px 388px 8px 8px;border:3px solid ' + gold + ';background:var(--photo) center 45%/cover"></div>' +
+        '<div class="a cv" style="left:350px;top:860px;width:380px;border:10px solid #efeae0;box-shadow:0 20px 60px rgba(0,0,0,.7);transform:rotate(-3deg)"></div>' +
+        '<div class="a center" style="top:1250px;color:' + gold + ';font-size:44px;letter-spacing:.7em;padding-left:.7em">&#10022; &#10022; &#10022;</div>' +
+        '<div class="a serif center" style="top:1320px;font-size:108px;padding:0 70px;line-height:.95">' + words(S.title, 2) + '</div><div class="a tiny center" style="top:1560px;display:none">' + A() + "</div>";
+    },
+    "24": function () { // poster
+      return BG + '<div class="a" style="inset:0;background:rgba(0,0,0,.3)"></div><div class="a" style="inset:60px;border:3px solid rgba(236,231,223,.8)"></div>' +
+        '<div class="a bb" style="left:110px;top:300px;height:1240px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:190px;line-height:1;overflow:hidden;white-space:nowrap">' + T() + '</div>' +
+        '<div class="a cv" style="right:110px;top:960px;width:420px;border:8px solid #efeae0;box-shadow:0 30px 80px rgba(0,0,0,.7)"></div>' +
+        '<div class="a" style="right:110px;top:1420px;width:420px;text-align:right"><div class="lab" style="font-size:26px">' + L() + '</div><div class="tiny" style="margin-top:8px">' + A() + "</div></div>";
+    },
+    "25": function () { // spotlight
+      return '<div class="a" style="inset:0;background:#07060a"></div><div class="a" style="left:160px;right:160px;top:250px;height:1250px;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0))"></div><div class="a" style="inset:0;background:radial-gradient(ellipse 70% 40% at 50% 62%,' + rgba(COLORS[S.color].tint, .5) + ',transparent 70%)"></div>' +
+        '<div class="a" style="left:250px;top:560px;width:580px;height:580px;border-radius:50%;background:var(--cover) center/cover;box-shadow:0 0 0 14px rgba(255,255,255,.85),0 0 140px ' + COLORS[S.color].acc + '"></div>' +
+        '<div class="a serif center" style="top:1220px;font-size:128px;padding:0 60px">' + words(S.title, 2) + '</div><div class="a tiny center" style="top:1490px">' + A() + "</div>";
+    },
+    "26": function () { // equalizer
+      var seed = (S.title || "x").length * 1.3;
+      return BG + SB + '<div class="a cv" style="left:230px;top:270px;width:620px;box-shadow:0 30px 90px rgba(0,0,0,.7)"></div>' +
+        '<div class="a" style="left:90px;right:90px;top:960px;height:240px;display:flex;align-items:flex-end;gap:8px">' + eqBars(40, seed, 240) + "</div>" +
+        '<div class="a center" style="top:1250px;padding:0 60px">' + block("c", 120) + "</div>";
+    },
+    "27": function () { // split
+      return '<div class="a" style="inset:0;background:' + COLORS[S.color].deep + '"></div><div class="a bg" style="inset:0 0 46% 0"></div><div class="a" style="inset:0 0 46% 0;background:linear-gradient(transparent 60%,rgba(0,0,0,.5))"></div>' +
+        '<div class="a lab center" style="top:270px">' + L() + '</div><div class="a" style="left:360px;top:790px;width:360px;height:360px;border-radius:50%;background:var(--cover) center/cover;border:12px solid #efeae0;box-shadow:0 20px 60px rgba(0,0,0,.6)"></div>' +
+        '<div class="a center" style="top:1230px;padding:0 60px">' + block("c", 130) + "</div>";
+    },
+    "28": function () { // stamp
+      return BG + '<div class="a" style="inset:0;background:rgba(0,0,0,.55)"></div><div class="a" style="left:190px;top:360px;width:700px;border:24px dotted #efeae0;background:#efeae0;background-clip:padding-box;box-shadow:0 40px 100px rgba(0,0,0,.6);transform:rotate(3deg);padding:34px 34px 20px">' +
+        '<div class="cv"></div><div class="mono" style="display:flex;justify-content:space-between;color:#15121c;font-size:24px;letter-spacing:.2em;text-transform:uppercase;margin-top:18px"><span>' + A() + "</span><span>" + fmtDate(S.date) + "</span></div></div>" +
+        '<div class="a center" style="top:1230px;padding:0 60px"><div class="bb" style="font-size:130px">' + T() + '</div><div class="lab" style="margin-top:18px;font-size:30px">' + L() + "</div></div>";
+    }
+  };
+  Object.keys(MORE).forEach(function (k) { DRAW[k] = MORE[k]; });
+
   function drawWeek() {
     var h = S.weekList || history().slice(-7);
     var rows = h.length ? h.map(function (x, i) {
@@ -196,6 +306,8 @@
       [].forEach.call(strip.children, function (b) { b.firstChild.innerHTML = DRAW[b.getAttribute("data-v")](); });
     }
     [].forEach.call(strip.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === S.layout); });
+    var nm = LAYOUTS.filter(function (l) { return l[0] === S.layout; })[0];
+    if ($("lname")) $("lname").textContent = nm ? "Layout " + nm[0] + " of " + LAYOUTS.length + " · " + nm[1] : "";
     [].forEach.call($("colors").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === S.color); });
   }
   function fit() {
@@ -366,7 +478,7 @@
   }
   // Shared with planner.js (the week planner).
   window.S78 = {
-    S: S, render: render, fit: fit, processPhoto: processPhoto, processCover: processCover, loadImg: loadImg,
+    S: S, LAYOUT_IDS: function () { return LAYOUTS.map(function (l) { return l[0]; }); }, COLOR_IDS: function () { return Object.keys(COLORS); }, render: render, fit: fit, processPhoto: processPhoto, processCover: processCover, loadImg: loadImg,
     makeBlob: makeBlob, status: status, fmtDate: fmtDate, updateBar: updateBar, readFile: readFile, canvas: canvas
   };
   document.addEventListener("DOMContentLoaded", init);

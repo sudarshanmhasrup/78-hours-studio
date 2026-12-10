@@ -26,6 +26,18 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .icon{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;padding:0}
 .icon[aria-pressed=true]{border-color:var(--hi);color:var(--hi)}
 
+#planRow{display:flex;align-items:center;gap:8px;padding:0 16px 8px;overflow-x:auto;scrollbar-width:none}
+#planRow::-webkit-scrollbar{display:none}
+#planChips{display:contents}
+.chip{flex:none;min-width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px;padding:0 6px}
+.chip.on{background:var(--paper);color:#111;border-color:var(--paper);font-weight:700}
+.chip.done:not(.on){border-color:var(--hi);color:var(--hi)}
+#planRow .pill{flex:none;white-space:nowrap;font-size:13px;padding:6px 12px}
+.mv{margin-left:auto;display:flex;gap:4px;flex:none}
+.mv button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:11px;padding:0;color:var(--mute)}
+.mv button:disabled{opacity:.25}
+.mv button[data-act=rm]{color:var(--paper)}
+
 /* preview */
 .pv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #wrap{position:relative;overflow:hidden;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
@@ -41,7 +53,11 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .mini{position:relative;flex:none;width:64px;height:114px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#000;scroll-snap-align:start}
 .mini .stage{position:absolute;left:0;top:0;transform:scale(.0593);pointer-events:none}
 .mini[aria-pressed=true]{border-color:var(--hi)}
-.dots{display:flex;justify-content:center;gap:16px}
+.dots{display:flex;gap:14px;overflow-x:auto;padding:2px 16px;scrollbar-width:none}
+.dots::-webkit-scrollbar{display:none}
+.dots::before,.dots::after{content:"";margin:auto}
+.dot{flex:none}
+.lname{padding:0 16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 .dot{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0;box-shadow:inset 0 0 0 2px var(--ink)}
 .dot[aria-pressed=true]{border-color:var(--paper)}
 .weekbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:15px;color:var(--mute)}
@@ -135,14 +151,17 @@ details .grid{display:grid;gap:10px}
     <button class="icon single" id="reloadBtn" type="button" aria-label="Reload the app" title="Reload the app">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
     </button>
-    <button class="pill single" id="weekBtn" type="button">Plan week</button>
+    <button class="pill single" id="weekBtn" type="button">Plan songs</button>
     <button class="pill plan-only" id="planExit" type="button">Exit</button>
   </header>
   <div id="planBar" class="plan-only"><div><b id="planDay">Day 1</b><span id="planSong"></span></div><button class="pill" id="planAdd" type="button">+ Add day</button></div>
 
+  <div id="planRow" class="plan-only"><div id="planChips" aria-label="Days"></div><button class="pill" id="planSame" type="button">Same style</button><button class="pill" id="planMix" type="button">Mix</button><button class="pill" id="planPhotoAll" type="button">Photo for all</button></div>
+
   <div class="pv"><div id="wrap"><div id="stage" class="stage"></div><div id="safe"></div></div></div>
 
   <div id="below">
+    <div class="lname story-only" id="lname"></div>
     <div class="strip story-only" id="layouts" aria-label="Layouts"></div>
     <div class="dots" id="colors" aria-label="Colours"></div>
     <nav class="bar">

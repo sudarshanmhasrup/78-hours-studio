@@ -56,6 +56,19 @@
   function isYt(id) { return /^[A-Za-z0-9_-]{11}$/.test(id) && id.indexOf("m-") !== 0; }
   function loadManual() { try { return JSON.parse(localStorage.getItem("s78.manual")) || []; } catch (e) { return []; } }
   function saveManual(list) { try { localStorage.setItem("s78.manual", JSON.stringify(list)); } catch (e) { } }
+  // Your picks are kept on the phone, so closing the app does not lose the plan.
+  function saveDraft() {
+    try { localStorage.setItem("s78.draft", JSON.stringify({ picked: P.picked, start: $("plStart").value })); } catch (e) { }
+  }
+  function restoreDraft() {
+    if (P.picked.length || P.active) return;
+    try {
+      var d = JSON.parse(localStorage.getItem("s78.draft") || "null"); if (!d) return;
+      var have = {}; P.songs.forEach(function (s) { have[s.videoId] = 1; });
+      P.picked = (d.picked || []).filter(function (id) { return have[id]; });
+      if (d.start && d.start >= iso(new Date())) $("plStart").value = d.start;
+    } catch (e) { }
+  }
   // P.songs = playlist songs + manual songs the playlist doesn't already have.
   function setSongs(list) {
     var have = {}; list.forEach(function (s) { have[s.videoId] = 1; });
@@ -104,7 +117,7 @@
     var d = addDays(new Date(), 1); $("plStart").valueAsDate = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     $("plKey").textContent = token() ? "GitHub sync on" : "GitHub sync off";
     Promise.all([getJSON("data/playlist.json").then(function (j) { setSongs(j.songs || []); }).catch(function () { setSongs([]); }), loadLog()])
-      .then(drawList).then(refreshPlaylist);
+      .then(function () { restoreDraft(); drawList(); }).then(refreshPlaylist);
   }
   // Ask GitHub to read the playlist now, then watch for new songs for up to 2 minutes.
   var refreshTimer;
@@ -151,16 +164,22 @@
     var mine = P.picked.map(function (id) { return byId[id]; }).filter(Boolean);
     var fresh = P.songs.filter(function (s) { return !posted[s.videoId] && P.picked.indexOf(s.videoId) < 0; });
     var done = P.songs.filter(function (s) { return posted[s.videoId] && P.picked.indexOf(s.videoId) < 0; });
-    function row(s) {
-      var p = posted[s.videoId], on = P.picked.indexOf(s.videoId) > -1;
-      return '<label class="song' + (p ? " old" : "") + '"><input type="checkbox" data-id="' + s.videoId + '"' + (on ? " checked" : "") + '>' +
-        (s.cover ? '<img src="' + esc(s.cover.replace("1000x1000", "200x200")) + '" alt="" loading="lazy">' : isYt(s.videoId) ? '<img src="https://i.ytimg.com/vi/' + s.videoId + '/default.jpg" alt="" loading="lazy">' : '<img alt="" style="visibility:hidden">') +
-        '<span><b>' + esc(s.title) + "</b><small>" + esc(s.artist) + (s.manual ? " · added by you" : "") + (p ? " · posted week " + p.week : "") + "</small></span></label>";
+    function row(s, mineIdx) {
+      var p = posted[s.videoId], on = P.picked.indexOf(s.videoId) > -1, id = s.videoId;
+      var ctl = mineIdx === undefined ? "" : '<span class="mv">' +
+        '<button type="button" data-act="up" data-id="' + id + '" aria-label="Move up"' + (mineIdx === 0 ? " disabled" : "") + '>&#9650;</button>' +
+        '<button type="button" data-act="down" data-id="' + id + '" aria-label="Move down"' + (mineIdx === mine.length - 1 ? " disabled" : "") + '>&#9660;</button>' +
+        '<button type="button" data-act="rm" data-id="' + id + '" aria-label="Remove">&#10005;</button></span>';
+      return '<label class="song' + (p ? " old" : "") + '"><input type="checkbox" data-id="' + id + '"' + (on ? " checked" : "") + '>' +
+        (s.cover ? '<img src="' + esc(s.cover.replace("1000x1000", "200x200")) + '" alt="" loading="lazy">' : isYt(id) ? '<img src="https://i.ytimg.com/vi/' + id + '/default.jpg" alt="" loading="lazy">' : '<img alt="" style="visibility:hidden">') +
+        '<span><b>' + esc(s.title) + "</b><small>" + esc(s.artist) + (s.manual ? " · added by you" : "") + (p ? " · posted week " + p.week : "") + "</small></span>" + ctl + "</label>";
     }
+    var keepTop = $("plList").scrollTop;
     $("plList").innerHTML =
-      (mine.length ? '<h3>Your songs (' + mine.length + ")</h3>" + mine.map(row).join("") : '<p class="hint">Add songs above with the + button, or tick songs from your playlist below. Any number works.</p>') +
-      (fresh.length ? '<h3>From your playlist (' + fresh.length + ")</h3>" + fresh.map(row).join("") : "") +
-      (done.length ? '<h3>Already posted</h3>' + done.map(row).join("") : "");
+      (mine.length ? '<h3>Your songs (' + mine.length + ")</h3>" + mine.map(function (s, i) { return row(s, i); }).join("") : '<p class="hint">Add songs above with the + button, or tick songs from your playlist below. Any number works.</p>') +
+      (fresh.length ? '<h3>From your playlist (' + fresh.length + ")</h3>" + fresh.map(function (s) { return row(s); }).join("") : "") +
+      (done.length ? '<h3>Already posted</h3>' + done.map(function (s) { return row(s); }).join("") : "");
+    $("plList").scrollTop = keepTop;
     countPicked();
   }
   function countPicked() {
@@ -169,6 +188,7 @@
     $("plCount").textContent = n ? n + (n === 1 ? " song" : " songs") : "Pick songs";
     $("plNext").textContent = n > 1 ? "Style " + n + " days" : "Style each day";
     $("plNext").disabled = !n;
+    saveDraft();
     $("plAuto").textContent = n && n >= avail ? "Clear" : "Select all";
   }
 
@@ -221,6 +241,31 @@
     $("planPrev").disabled = i === 0;
     $("planNext").textContent = i === P.items.length - 1 ? "Done" : "Next day";
     $("photoBtn").classList.toggle("done", !!S.photoImg);
+    renderChips();
+  }
+  // Day buttons: jump to any day. Ringed = has a photo.
+  function renderChips() {
+    $("planChips").innerHTML = P.items.map(function (it, i) {
+      return '<button type="button" class="chip' + (i === P.idx ? " on" : "") + (it.photoImg ? " done" : "") + '" data-i="' + i + '" aria-label="Day ' + (i + 1) + '">' + (i + 1) + "</button>";
+    }).join("");
+    var on = $("planChips").querySelector(".on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function sameStyle() {
+    keep(); var c = P.items[P.idx];
+    P.items.forEach(function (it) { it.layout = c.layout; it.color = c.color; });
+    renderChips(); A.status("Day " + (P.idx + 1) + "'s layout and colour now on every day.");
+  }
+  function mixStyles() {
+    keep(); var Ls = shuffle(A.LAYOUT_IDS()), Cs = shuffle(A.COLOR_IDS());
+    P.items.forEach(function (it, i) { it.layout = Ls[i % Ls.length]; it.color = Cs[i % Cs.length]; });
+    load(P.idx); A.status("Mixed. Tap Mix styles again for another shuffle.");
+  }
+  function photoAll() {
+    keep(); var ph = P.items[P.idx].photoImg;
+    if (!ph) { A.status("Pick a photo for this day first."); return; }
+    P.items.forEach(function (it) { if (!it.photoImg) it.photoImg = ph; });
+    load(P.idx); A.status("This photo is now on every day that had none.");
   }
   function go(d) {
     keep();
@@ -296,6 +341,7 @@
     }).then(function (z) {
       var a = document.createElement("a"); a.href = URL.createObjectURL(z); a.download = "week-" + P.week + "-content.zip";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+      try { localStorage.removeItem("s78.draft"); } catch (e) { }
       P.log.weeks = P.log.weeks || [];
       P.log.weeks.push({ week: P.week, made: iso(new Date()), days: P.items.map(function (it) { return { date: iso(it.date), videoId: it.videoId, title: it.title, artist: it.artist }; }) });
       return saveLog().then(function (where) {
@@ -321,7 +367,7 @@
       var id = e.target.getAttribute("data-id"); if (!id) return;
       var i = P.picked.indexOf(id);
       if (e.target.checked && i < 0) P.picked.push(id); else if (!e.target.checked && i > -1) P.picked.splice(i, 1);
-      countPicked();
+      drawList();
     });
     $("plAuto").addEventListener("click", function () {
       var posted = postedMap();
@@ -335,6 +381,27 @@
     $("plRefresh").addEventListener("click", refreshNow);
     $("plNext").addEventListener("click", startStyling);
     $("planAdd").addEventListener("click", addDay);
+    $("planSame").addEventListener("click", sameStyle);
+    $("planMix").addEventListener("click", mixStyles);
+    $("planPhotoAll").addEventListener("click", photoAll);
+    $("planChips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      keep(); load(+b.getAttribute("data-i"));
+    });
+    $("plStart").addEventListener("change", saveDraft);
+    $("plList").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-act]"); if (!b) return;
+      e.preventDefault();
+      var id = b.getAttribute("data-id"), act = b.getAttribute("data-act"), i = P.picked.indexOf(id), t;
+      if (act === "up" && i > 0) { t = P.picked[i - 1]; P.picked[i - 1] = id; P.picked[i] = t; }
+      else if (act === "down" && i > -1 && i < P.picked.length - 1) { t = P.picked[i + 1]; P.picked[i + 1] = id; P.picked[i] = t; }
+      else if (act === "rm") {
+        if (i > -1) P.picked.splice(i, 1);
+        var m = P.songs.filter(function (x) { return x.videoId === id && x.manual; })[0];
+        if (m) { P.songs = P.songs.filter(function (x) { return x !== m; }); saveManual(loadManual().filter(function (x) { return x.videoId !== id; })); }
+      }
+      drawList();
+    });
     $("planPrev").addEventListener("click", function () { go(-1); });
     $("planNext").addEventListener("click", function () { go(1); });
     $("planExit").addEventListener("click", exitPlan);
