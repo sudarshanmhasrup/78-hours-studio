@@ -62,15 +62,25 @@
     P.songs = list.concat(loadManual().filter(function (s) { return !have[s.videoId]; }));
   }
   function addManual() {
-    var title = $("mTitle").value.trim(), artist = $("mArtist").value.trim(), link = $("mLink").value.trim();
-    if (!title) { A.status("Add a song title."); return; }
-    var id = ytId(link) || ("m-" + Date.now().toString(36));
-    var s = { videoId: id, title: title, artist: artist, manual: true };
-    var list = loadManual().filter(function (x) { return x.videoId !== id; }); list.push(s); saveManual(list);
-    P.songs = P.songs.filter(function (x) { return x.videoId !== id; }); P.songs.push(s);
-    if (P.picked.indexOf(id) < 0) P.picked.push(id);
-    $("mTitle").value = ""; $("mArtist").value = ""; $("mLink").value = "";
-    drawList(); A.status("Added " + title + ".");
+    var q = $("mTitle").value.trim(), btn = $("mAdd");
+    if (!q) { A.status("Type a song name."); return; }
+    btn.disabled = true; A.status("Finding " + q + "...");
+    var viaLink = ytId(q);
+    var look = viaLink ? Promise.resolve(null) :
+      fetch("https://itunes.apple.com/search?media=music&entity=song&limit=1&term=" + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (j) { return j.results && j.results[0] ? j.results[0] : null; })
+        .catch(function () { return null; });
+    look.then(function (r) {
+      var id = viaLink || ("m-" + Date.now().toString(36));
+      var s = { videoId: id, manual: true, title: r ? r.trackName : (viaLink ? "Song" : q), artist: r ? r.artistName : "" };
+      if (r && r.artworkUrl100) s.cover = r.artworkUrl100.replace("100x100", "1000x1000");
+      var list = loadManual().filter(function (x) { return x.videoId !== id; }); list.push(s); saveManual(list);
+      P.songs = P.songs.filter(function (x) { return x.videoId !== id; }); P.songs.push(s);
+      if (P.picked.indexOf(id) < 0) P.picked.push(id);
+      $("mTitle").value = ""; drawList();
+      A.status("Added " + s.title + (s.artist ? " · " + s.artist : "") + ".");
+    }).then(function () { btn.disabled = false; }, function () { btn.disabled = false; });
   }
 
   /* ---------- step 1: pick songs ---------- */
@@ -118,7 +128,7 @@
     function row(s) {
       var p = posted[s.videoId], on = P.picked.indexOf(s.videoId) > -1;
       return '<label class="song' + (p ? " old" : "") + '"><input type="checkbox" data-id="' + s.videoId + '"' + (on ? " checked" : "") + '>' +
-        (isYt(s.videoId) ? '<img src="https://i.ytimg.com/vi/' + s.videoId + '/default.jpg" alt="" loading="lazy">' : '<img alt="" style="visibility:hidden">') +
+        (s.cover ? '<img src="' + esc(s.cover.replace("1000x1000", "200x200")) + '" alt="" loading="lazy">' : isYt(s.videoId) ? '<img src="https://i.ytimg.com/vi/' + s.videoId + '/default.jpg" alt="" loading="lazy">' : '<img alt="" style="visibility:hidden">') +
         '<span><b>' + esc(s.title) + "</b><small>" + esc(s.artist) + (p ? " · posted week " + p.week : "") + "</small></span></label>";
     }
     $("plList").innerHTML =
@@ -134,6 +144,8 @@
 
   /* ---------- step 2: style each day ---------- */
   function coverFor(id) {
+    var ms = P.songs.filter(function (s) { return s.videoId === id && s.cover; })[0];
+    if (ms) return A.loadImg(ms.cover).catch(function () { return null; });
     if (!isYt(id)) return Promise.resolve(null);
     return A.loadImg("https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg")
       .then(function (i) { if (i.naturalWidth < 200) throw 0; return i; })
@@ -277,6 +289,7 @@
       drawList();
     });
     $("mAdd").addEventListener("click", addManual);
+    $("mTitle").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addManual(); } });
     $("plNext").addEventListener("click", startStyling);
     $("planPrev").addEventListener("click", function () { go(-1); });
     $("planNext").addEventListener("click", function () { go(1); });
