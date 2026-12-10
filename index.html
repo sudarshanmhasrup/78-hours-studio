@@ -86,6 +86,9 @@ body.noscroll{overflow:hidden}
 .song b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .song small{display:block;color:var(--mute);font-size:13px}
 .song.old{opacity:.55}
+.pl-add{margin:0 16px 8px;display:grid;gap:8px}
+.pl-add summary{cursor:pointer;color:var(--hi);font-size:14px;padding:4px 0}
+.pl-add .row2{margin-top:8px}
 .pl-key{margin:0 16px;padding:10px 0}
 .pl-key a{color:var(--hi)}
 .row2{display:flex;gap:8px}
@@ -159,6 +162,11 @@ details .grid{display:grid;gap:10px}
     <label class="f">Day 1 is<input type="date" id="plStart"></label>
     <button class="pill" id="plAuto" type="button">Pick next 7</button>
   </div>
+  <details class="pl-add">
+    <summary>+ Add a song manually</summary>
+    <div class="row2"><input id="mTitle" placeholder="Song title" autocomplete="off" aria-label="Song title"><input id="mArtist" placeholder="Artist" autocomplete="off" aria-label="Artist"></div>
+    <div class="row2"><input id="mLink" placeholder="YouTube link (optional, for the cover)" autocomplete="off" aria-label="YouTube link"><button class="pill" id="mAdd" type="button">Add</button></div>
+  </details>
   <p class="hint" id="plSync" style="padding:0 16px;margin:0 0 6px" role="status"></p>
   <div id="plList"></div>
   <details class="pl-key">
