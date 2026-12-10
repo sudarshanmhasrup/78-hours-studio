@@ -26,6 +26,9 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
+  // Missing element (an older cached page): skip it instead of stopping the rest of the setup.
+  var NOEL = { addEventListener: function () { }, classList: { add: function () { }, remove: function () { }, toggle: function () { } } };
+  function el(id) { return document.getElementById(id) || NOEL; }
   var stage = $("stage");
 
   function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -420,35 +423,35 @@
       var bg = COLORS[k].tint || "linear-gradient(135deg,#f2f2f2 50%,#111 50%)";
       return '<button type="button" class="dot" data-v="' + k + '" aria-label="' + (k === "bw" ? "Black and white" : k) + '" style="background:' + bg + '"></button>';
     }).join("");
-    $("colors").addEventListener("click", function (e) {
+    el("colors").addEventListener("click", function (e) {
       var b = e.target.closest(".dot"); if (!b) return;
       S.color = b.getAttribute("data-v"); processPhoto(); render();
     });
-    $("layouts").addEventListener("click", function (e) {
+    el("layouts").addEventListener("click", function (e) {
       var b = e.target.closest(".mini"); if (!b) return;
       S.layout = b.getAttribute("data-v"); render();
     });
 
-    $("songBtn").addEventListener("click", openSheet);
-    $("scrim").addEventListener("click", closeSheet);
-    $("done").addEventListener("click", closeSheet);
-    $("paste").addEventListener("click", function () {
+    el("songBtn").addEventListener("click", openSheet);
+    el("scrim").addEventListener("click", closeSheet);
+    el("done").addEventListener("click", closeSheet);
+    el("paste").addEventListener("click", function () {
       if (!navigator.clipboard || !navigator.clipboard.readText) { $("link").focus(); status("Long-press the box and paste."); return; }
       navigator.clipboard.readText().then(function (t) { $("link").value = linkFrom(t) || t; fetchSong(); })
         .catch(function () { $("link").focus(); status("Long-press the box and paste."); });
     });
-    $("link").addEventListener("input", function () { if (videoId(this.value)) fetchSong(); });
-    $("photo").addEventListener("change", function () { var inp = this; readFile(inp, function (i) { S.photoImg = i; processPhoto(); render(); updateBar(); inp.value = ""; if (window.S78 && window.S78.onPhoto) window.S78.onPhoto(); }); });
-    $("coverFile").addEventListener("change", function () { readFile(this, function (i) { S.coverImg = i; processCover(); render(); }); });
+    el("link").addEventListener("input", function () { if (videoId(this.value)) fetchSong(); });
+    el("photo").addEventListener("change", function () { var inp = this; readFile(inp, function (i) { S.photoImg = i; processPhoto(); render(); updateBar(); inp.value = ""; if (window.S78 && window.S78.onPhoto) window.S78.onPhoto(); }); });
+    el("coverFile").addEventListener("change", function () { readFile(this, function (i) { S.coverImg = i; processCover(); render(); }); });
     ["title", "artist", "album", "place", "label"].forEach(function (k) {
       $(k).addEventListener("input", function () { S[k] = this.value; render(); updateBar(); });
     });
     $("date").valueAsDate = S.date;
-    $("date").addEventListener("change", function () { if (this.valueAsDate) { S.date = this.valueAsDate; render(); } });
-    $("safeBtn").addEventListener("click", function () { S.safe = !S.safe; this.setAttribute("aria-pressed", S.safe); render(); });
+    el("date").addEventListener("change", function () { if (this.valueAsDate) { S.date = this.valueAsDate; render(); } });
+    el("safeBtn").addEventListener("click", function () { S.safe = !S.safe; this.setAttribute("aria-pressed", S.safe); render(); });
     $("safeBtn").setAttribute("aria-pressed", S.safe);
-    $("share").addEventListener("click", function () { exportImg(true); });
-    $("save").addEventListener("click", function () { exportImg(false); });
+    el("share").addEventListener("click", function () { exportImg(true); });
+    el("save").addEventListener("click", function () { exportImg(false); });
     window.addEventListener("resize", fit);
 
     processPhoto(); processCover(); render(); updateBar();
@@ -466,8 +469,8 @@
       var ch = window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : Promise.resolve();
       Promise.all([sw, ch]).catch(function () { }).then(function () { location.reload(); });
     }
-    $("reloadBtn").addEventListener("click", reloadApp);
-    $("plReload").addEventListener("click", reloadApp);
+    el("reloadBtn").addEventListener("click", reloadApp);
+    el("plReload").addEventListener("click", reloadApp);
     // Coming back to the app after a while: reload it, unless there is unsaved work on screen.
     var hiddenAt = 0;
     document.addEventListener("visibilitychange", function () {
