@@ -9,8 +9,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+// If something breaks, show it on screen (no developer tools on a phone).
+window.addEventListener("error", function (e) {
+  var d = document.getElementById("errBar");
+  if (!d) { d = document.createElement("div"); d.id = "errBar"; d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99;background:#7a1c1c;color:#fff;font:12px/1.4 monospace;padding:8px 12px;white-space:pre-wrap"; (document.body || document.documentElement).appendChild(d); }
+  d.textContent += "Error: " + (e.message || "?") + " (" + String(e.filename || "").split("/").pop() + ":" + (e.lineno || "?") + ")\n";
+});
+</script>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="layouts.css?v=22">
+<link rel="stylesheet" href="layouts.css?v=23">
 <style>
 :root{--ink:#0b0b0d;--panel:#16161a;--line:#2a2a30;--paper:#ece7df;--mute:#9a96a0;--hi:#b9a6ff}
 *{box-sizing:border-box}
@@ -149,7 +157,7 @@ details .grid{display:grid;gap:10px}
 <body>
 <div id="app">
   <header id="top">
-    <h1>Liner Notes</h1>
+    <h1>Liner Notes <small style="font:11px DM Sans,sans-serif;letter-spacing:.1em;color:var(--mute)">v23</small></h1>
     <button class="icon story-only" id="safeBtn" type="button" aria-label="Show Instagram safe area" title="Show what Instagram covers">
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="1" width="12" height="16" rx="2"/><path d="M3 4.5h12M3 13h12" stroke-dasharray="2 2"/></svg>
     </button>
@@ -243,7 +251,7 @@ details .grid{display:grid;gap:10px}
 
 <script src="vendor/html-to-image.js"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="planner.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="planner.js?v=23"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>
