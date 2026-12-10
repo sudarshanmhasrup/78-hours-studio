@@ -7,11 +7,13 @@ const OUT = "data/playlist.json";
 const API = "https://www.youtube.com/youtubei/v1/browse?prettyPrint=false";
 const CONTEXT = { client: { clientName: "WEB", clientVersion: "2.20241201.00.00", hl: "en" } };
 
+// Only videos that are real playlist entries (playlistVideoRenderer). The page also holds
+// recommended videos, and those must not be picked up.
 function walk(node, ids, tokens) {
   if (Array.isArray(node)) { node.forEach((n) => walk(n, ids, tokens)); return; }
   if (!node || typeof node !== "object") return;
   for (const [k, v] of Object.entries(node)) {
-    if (k === "videoId" && typeof v === "string" && /^[\w-]{11}$/.test(v)) ids.push(v);
+    if (k === "playlistVideoRenderer" && v && typeof v.videoId === "string" && /^[\w-]{11}$/.test(v.videoId)) ids.push(v.videoId);
     else if (k === "continuationCommand" && v && v.token) tokens.push(v.token);
     else walk(v, ids, tokens);
   }
