@@ -1,11 +1,81 @@
 {
   "playlistId": "PLAMB__mjd5RU",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "songs": [
+    {
+      "videoId": "spd_1Bv87Ro",
+      "title": "One More Night (feat. Madison Watkins)",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "62hUfGjnO28",
+      "title": "Even For A Second (with CAPPA)",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "IqXqxVM-6pc",
+      "title": "All Nighter (feat. Jack Newsome)",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "H465zd0484w",
+      "title": "Just For Right Now (with Casey Cook)",
+      "artist": "Midnight Kids"
+    },
     {
       "videoId": "hB2nYEUugM8",
       "title": "Slow Burn",
       "artist": "Release"
+    },
+    {
+      "videoId": "nRbpj_M8bR0",
+      "title": "Keep It Complicated",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "CXdUOUTFxj4",
+      "title": "Fall Into You",
+      "artist": "Eecho Wave"
+    },
+    {
+      "videoId": "lcr9aUhC1rc",
+      "title": "Shadow (Acoustic)",
+      "artist": "Bossfight"
+    },
+    {
+      "videoId": "Dr06m7XUMUM",
+      "title": "Art Of Letting Go",
+      "artist": "NURKO"
+    },
+    {
+      "videoId": "XxzLH4Uu-S8",
+      "title": "Cold",
+      "artist": "DJ SODA"
+    },
+    {
+      "videoId": "jDGOU24Yf4Y",
+      "title": "Phoebe Ryan - Mine (Illenium Remix)",
+      "artist": "WaveMusic"
+    },
+    {
+      "videoId": "CpiKPd1fDgo",
+      "title": "Falling For You",
+      "artist": "SABAI"
+    },
+    {
+      "videoId": "dixloN1O7-0",
+      "title": "North Star",
+      "artist": "SABAI"
+    },
+    {
+      "videoId": "JVbHpTYP2Vk",
+      "title": "Too Good To Be True",
+      "artist": "William Black"
+    },
+    {
+      "videoId": "Zm6ACWCjmkM",
+      "title": "After You",
+      "artist": "Gryffin"
     }
   ]
 }
