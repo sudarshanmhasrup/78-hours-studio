@@ -2,7 +2,7 @@ name: Update playlist
 
 on:
   schedule:
-    - cron: "30 0 * * *" # every day, 6:00 IST
+    - cron: "*/10 * * * *" # every 10 minutes, so new songs show up without a GitHub key
   workflow_dispatch:
 
 permissions:
