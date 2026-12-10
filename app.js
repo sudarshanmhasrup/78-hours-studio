@@ -141,7 +141,7 @@
   };
 
   /* ---------- more colours and layouts ---------- */
-  function hx(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function hx(h) { if (typeof h !== "string" || !/^#[0-9a-f]{6}$/i.test(h)) h = "#8a8a8a"; return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
   function mixc(a, b, t) { var x = hx(a), y = hx(b); return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(x[i] + (y[i] - x[i]) * t); }).join(",") + ")"; }
   function rgba(h, a) { var x = hx(h); return "rgba(" + x[0] + "," + x[1] + "," + x[2] + "," + a + ")"; }
   function mk(tint, acc, deep) {
