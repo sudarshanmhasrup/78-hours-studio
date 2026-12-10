@@ -7,15 +7,17 @@ const OUT = "data/playlist.json";
 const API = "https://www.youtube.com/youtubei/v1/browse?prettyPrint=false";
 const CONTEXT = { client: { clientName: "WEB", clientVersion: "2.20241201.00.00", hl: "en" } };
 
-// Only videos that are real playlist entries (playlistVideoRenderer). The page also holds
-// recommended videos, and those must not be picked up.
-function walk(node, ids, tokens) {
-  if (Array.isArray(node)) { node.forEach((n) => walk(n, ids, tokens)); return; }
+// Only real playlist entries: video "lockups" (the playlist's own rows) and the old
+// playlistVideoRenderer. The page also holds recommended videos, which must not be picked up.
+// Page-turning tokens are only followed from the playlist's own continuation item.
+function walk(node, ids, tokens, inCont) {
+  if (Array.isArray(node)) { node.forEach((n) => walk(n, ids, tokens, inCont)); return; }
   if (!node || typeof node !== "object") return;
   for (const [k, v] of Object.entries(node)) {
-    if (k === "playlistVideoRenderer" && v && typeof v.videoId === "string" && /^[\w-]{11}$/.test(v.videoId)) ids.push(v.videoId);
-    else if (k === "continuationCommand" && v && v.token) tokens.push(v.token);
-    else walk(v, ids, tokens);
+    if (k === "playlistVideoRenderer" && v && /^[\w-]{11}$/.test(v.videoId || "")) ids.push(v.videoId);
+    else if (k === "lockupViewModel" && v && v.contentType === "LOCKUP_CONTENT_TYPE_VIDEO" && /^[\w-]{11}$/.test(v.contentId || "")) ids.push(v.contentId);
+    else if (k === "continuationCommand" && v && v.token) { if (inCont) tokens.push(v.token); }
+    else walk(v, ids, tokens, inCont || k === "continuationItemRenderer");
   }
 }
 
@@ -44,7 +46,7 @@ async function playlistIds() {
   let queue = [{ browseId: "VL" + PLAYLIST }];
   for (let page = 0; page < 60 && queue.length; page++) {
     const ids = [], tokens = [];
-    walk(await browse(queue.shift()), ids, tokens);
+    walk(await browse(queue.shift()), ids, tokens, false);
     let fresh = 0;
     for (const id of ids) if (!seen.has(id)) { seen.add(id); order.push(id); fresh++; }
     if (!fresh && page > 0) continue;
