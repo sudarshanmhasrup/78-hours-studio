@@ -22,7 +22,7 @@
     mode: "story", layout: "1", color: "violet",
     title: "", artist: "", album: "", place: "", label: "Song of the day",
     date: new Date(), photoImg: null, coverImg: null,
-    photo: "", cover: "", coverg: "", safe: true
+    photo: "", cover: "", coverg: "", safe: true, night: false
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -288,7 +288,7 @@
     var week = S.mode !== "story";
     setVars();
     stage.style.height = week ? "1350px" : "1920px";
-    stage.innerHTML = (S.mode === "main" ? drawMain() : week ? drawWeek() : DRAW[S.layout]()) + '<div class="grain"></div>';
+    stage.innerHTML = (S.mode === "main" ? drawMain() : week ? drawWeek() : DRAW[S.layout]()) + (S.night ? '<div class="midnight"></div><div class="midnight2"></div>' : '') + '<div class="grain' + (S.night ? ' heavy' : '') + '"></div>';
     $("safe").hidden = !S.safe || week;
     document.body.classList.toggle("week", week);
     renderMinis();
@@ -297,7 +297,7 @@
   }
   var minisKey = "";
   function renderMinis() {
-    var key = [S.photo.length, S.cover.length, S.color, S.title, S.artist, S.album, S.place, S.label].join("|");
+    var key = [S.night, S.photo.length, S.cover.length, S.color, S.title, S.artist, S.album, S.place, S.label].join("|");
     var strip = $("layouts");
     if (!strip.children.length) {
       strip.innerHTML = LAYOUTS.map(function (l) {
@@ -321,10 +321,10 @@
     stage.style.transform = "scale(" + sc + ")";
   }
   function remember() {
-    try { localStorage.setItem("s78.prefs", JSON.stringify({ layout: S.layout, color: S.color, safe: S.safe })); } catch (e) { }
+    try { localStorage.setItem("s78.prefs", JSON.stringify({ layout: S.layout, color: S.color, safe: S.safe, night: S.night })); } catch (e) { }
   }
   function recall() {
-    try { var p = JSON.parse(localStorage.getItem("s78.prefs") || "{}"); if (p.layout && DRAW[p.layout]) S.layout = p.layout; if (COLORS[p.color]) S.color = p.color; if (typeof p.safe === "boolean") S.safe = p.safe; } catch (e) { }
+    try { var p = JSON.parse(localStorage.getItem("s78.prefs") || "{}"); if (p.layout && DRAW[p.layout]) S.layout = p.layout; if (COLORS[p.color]) S.color = p.color; if (typeof p.safe === "boolean") S.safe = p.safe; if (typeof p.night === "boolean") S.night = p.night; } catch (e) { }
   }
 
   /* ---------- history (for the weekly post) ---------- */
@@ -450,6 +450,8 @@
     el("date").addEventListener("change", function () { if (this.valueAsDate) { S.date = this.valueAsDate; render(); } });
     el("safeBtn").addEventListener("click", function () { S.safe = !S.safe; this.setAttribute("aria-pressed", S.safe); render(); });
     $("safeBtn").setAttribute("aria-pressed", S.safe);
+    el("nightBtn").addEventListener("click", function () { S.night = !S.night; this.setAttribute("aria-pressed", S.night); minisKey = ""; render(); status(S.night ? "Midnight filter on (all images)" : "Midnight filter off"); });
+    $("nightBtn").setAttribute("aria-pressed", S.night);
     el("share").addEventListener("click", function () { exportImg(true); });
     el("save").addEventListener("click", function () { exportImg(false); });
     window.addEventListener("resize", fit);
