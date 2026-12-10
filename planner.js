@@ -145,25 +145,31 @@
   function nextWeek() { return (P.log.weeks || []).length + 1; }
   function drawList() {
     var posted = postedMap();
-    $("plTitle").textContent = "Plan week " + nextWeek();
+    $("plTitle").textContent = "Plan your songs";
     if (!P.songs.length) { $("plList").innerHTML = '<p class="hint">No songs yet. Add one above, or wait for the playlist to sync.</p>'; countPicked(); return; }
-    var fresh = P.songs.filter(function (s) { return !posted[s.videoId]; });
-    var done = P.songs.filter(function (s) { return posted[s.videoId]; });
+    var byId = {}; P.songs.forEach(function (s) { byId[s.videoId] = s; });
+    var mine = P.picked.map(function (id) { return byId[id]; }).filter(Boolean);
+    var fresh = P.songs.filter(function (s) { return !posted[s.videoId] && P.picked.indexOf(s.videoId) < 0; });
+    var done = P.songs.filter(function (s) { return posted[s.videoId] && P.picked.indexOf(s.videoId) < 0; });
     function row(s) {
       var p = posted[s.videoId], on = P.picked.indexOf(s.videoId) > -1;
       return '<label class="song' + (p ? " old" : "") + '"><input type="checkbox" data-id="' + s.videoId + '"' + (on ? " checked" : "") + '>' +
         (s.cover ? '<img src="' + esc(s.cover.replace("1000x1000", "200x200")) + '" alt="" loading="lazy">' : isYt(s.videoId) ? '<img src="https://i.ytimg.com/vi/' + s.videoId + '/default.jpg" alt="" loading="lazy">' : '<img alt="" style="visibility:hidden">') +
-        '<span><b>' + esc(s.title) + "</b><small>" + esc(s.artist) + (p ? " · posted week " + p.week : "") + "</small></span></label>";
+        '<span><b>' + esc(s.title) + "</b><small>" + esc(s.artist) + (s.manual ? " · added by you" : "") + (p ? " · posted week " + p.week : "") + "</small></span></label>";
     }
     $("plList").innerHTML =
-      (fresh.length ? '<h3>Next up (' + fresh.length + ")</h3>" + fresh.map(row).join("") : '<p class="hint">Every song in the playlist is posted. Add more songs to the playlist.</p>') +
+      (mine.length ? '<h3>Your songs (' + mine.length + ")</h3>" + mine.map(row).join("") : '<p class="hint">Add songs above with the + button, or tick songs from your playlist below. Any number works.</p>') +
+      (fresh.length ? '<h3>From your playlist (' + fresh.length + ")</h3>" + fresh.map(row).join("") : "") +
       (done.length ? '<h3>Already posted</h3>' + done.map(row).join("") : "");
     countPicked();
   }
   function countPicked() {
-    var n = P.picked.length;
-    $("plCount").textContent = n ? n + " picked" : "Pick songs";
+    var n = P.picked.length, posted = postedMap();
+    var avail = P.songs.filter(function (s) { return !posted[s.videoId]; }).length;
+    $("plCount").textContent = n ? n + (n === 1 ? " song" : " songs") : "Pick songs";
+    $("plNext").textContent = n > 1 ? "Style " + n + " days" : "Style each day";
     $("plNext").disabled = !n;
+    $("plAuto").textContent = n && n >= avail ? "Clear" : "Select all";
   }
 
   /* ---------- step 2: style each day ---------- */
@@ -319,7 +325,9 @@
     });
     $("plAuto").addEventListener("click", function () {
       var posted = postedMap();
-      P.picked = P.songs.filter(function (s) { return !posted[s.videoId]; }).slice(0, 7).map(function (s) { return s.videoId; });
+      var avail = P.songs.filter(function (s) { return !posted[s.videoId]; }).map(function (s) { return s.videoId; });
+      if (P.picked.length && P.picked.length >= avail.length) P.picked = [];
+      else avail.forEach(function (id) { if (P.picked.indexOf(id) < 0) P.picked.push(id); });
       drawList();
     });
     $("mAdd").addEventListener("click", addManual);
