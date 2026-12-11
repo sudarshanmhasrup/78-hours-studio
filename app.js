@@ -341,6 +341,59 @@
     try { localStorage.setItem("s78.history", JSON.stringify(h.slice(-14))); } catch (e) { }
   }
 
+  /* ---------- album link: list the tracks, pick the favorite ---------- */
+  function albumId(u) {
+    var m = /[?&]list=([\w-]+)/.exec(u || "");
+    return m && (/^OLAK5uy/.test(m[1]) || !videoId(u)) ? m[1] : null;
+  }
+  function coverFor(id) {
+    return loadImg("https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg")
+      .then(function (i) { if (i.naturalWidth < 200) throw 0; return i; })
+      .catch(function () { return loadImg("https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"); })
+      .then(function (i) { S.coverImg = i; processCover(); })
+      .catch(function () { status("Couldn't get the cover. Add it with \u201cCover image\u201d."); });
+  }
+  var albumTimer;
+  function showTracks(j) {
+    var box = $("albumTracks");
+    box.innerHTML = '<p class="hint">' + esc(j.album || "Album") + " \u00b7 tap your favorite track</p>" + j.tracks.map(function (t, i) {
+      return '<button class="pill trk" type="button" data-i="' + i + '">' + (i + 1) + ". " + esc(t.title) + "</button>";
+    }).join("");
+    box.hidden = false;
+    box.onclick = function (e) {
+      var b = e.target.closest ? e.target.closest(".trk") : null; if (!b) return;
+      var t = j.tracks[+b.getAttribute("data-i")];
+      S.album = j.album || ""; S.title = t.title; S.artist = t.artist;
+      $("album").value = S.album; $("title").value = S.title; $("artist").value = S.artist;
+      status("Picked " + t.title);
+      coverFor(t.videoId).then(function () { render(); updateBar(); closeSheet(); if (!S.photoImg) pulse("photoBtn"); });
+    };
+  }
+  function fetchAlbum(list) {
+    var t = ""; try { t = localStorage.getItem("s78.token") || ""; } catch (e) { }
+    if (!t) { status("Album lists need the GitHub key. Set it under Plan songs, GitHub sync."); return; }
+    if (S.kind !== "album") { $("kindAlbum").checked = true; $("kindAlbum").dispatchEvent(new Event("change")); }
+    var h = { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" };
+    var repo = "sudarshanmhasrup/78-hours-studio";
+    status("Reading the album... about a minute.");
+    $("albumTracks").hidden = true;
+    fetch("https://api.github.com/repos/" + repo + "/actions/workflows/album.yml/dispatches", { method: "POST", headers: h, body: JSON.stringify({ ref: "main", inputs: { playlist: list } }) })
+      .then(function (r) {
+        if (!r.ok) { status("Couldn't start it. The GitHub key needs Actions: Read and write."); return; }
+        var tries = 0; clearInterval(albumTimer);
+        albumTimer = setInterval(function () {
+          if (++tries > 30) { clearInterval(albumTimer); status("Couldn't read that album. Is the link public?"); return; }
+          fetch("https://api.github.com/repos/" + repo + "/contents/data/album.json?t=" + Date.now(), { headers: h })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              var d = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g, "")))));
+              if (d.id === list && d.tracks && d.tracks.length) { clearInterval(albumTimer); status("Pick your favorite track."); showTracks(d); }
+            }).catch(function () { });
+        }, 5000);
+      }).catch(function () { status("No connection."); });
+  }
+  function fromLink() { var u = $("link").value.trim(); var al = albumId(u); if (al) fetchAlbum(al); else if (videoId(u)) fetchSong(); }
+
   /* ---------- YouTube link ---------- */
   function videoId(u) {
     var m = /(?:v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/.exec(u || "");
@@ -441,10 +494,10 @@
     el("done").addEventListener("click", closeSheet);
     el("paste").addEventListener("click", function () {
       if (!navigator.clipboard || !navigator.clipboard.readText) { $("link").focus(); status("Long-press the box and paste."); return; }
-      navigator.clipboard.readText().then(function (t) { $("link").value = linkFrom(t) || t; fetchSong(); })
+      navigator.clipboard.readText().then(function (t) { $("link").value = linkFrom(t) || t; fromLink(); })
         .catch(function () { $("link").focus(); status("Long-press the box and paste."); });
     });
-    el("link").addEventListener("input", function () { if (videoId(this.value)) fetchSong(); });
+    el("link").addEventListener("input", function () { if (videoId(this.value) || albumId(this.value)) fromLink(); });
     el("photo").addEventListener("change", function () { var inp = this; readFile(inp, function (i) { S.photoImg = i; processPhoto(); render(); updateBar(); inp.value = ""; if (window.S78 && window.S78.onPhoto) window.S78.onPhoto(); }); });
     el("coverFile").addEventListener("change", function () { readFile(this, function (i) { S.coverImg = i; processCover(); render(); }); });
     ["title", "artist", "album", "place", "label"].forEach(function (k) {
@@ -474,7 +527,7 @@
 
     // Opened from the share menu of YouTube Music (share target) or with ?url=...
     var q = new URLSearchParams(location.search), shared = linkFrom([q.get("url"), q.get("text"), q.get("title")].join(" "));
-    if (shared) { history.replaceState(null, "", location.pathname); $("link").value = shared; fetchSong(); }
+    if (shared) { history.replaceState(null, "", location.pathname); $("link").value = shared; fromLink(); }
     else if (!S.title) pulse("songBtn");
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () { });

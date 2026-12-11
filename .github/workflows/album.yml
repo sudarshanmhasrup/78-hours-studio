@@ -1,0 +1,35 @@
+name: Read album
+
+on:
+  workflow_dispatch:
+    inputs:
+      playlist:
+        description: "YouTube Music album playlist id (list=...)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: album
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/fetch-album.mjs
+        env:
+          PLAYLIST_ID: ${{ inputs.playlist }}
+      - name: Save the album
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/album.json
+          git commit -m "Read album" || exit 0
+          git pull --rebase
+          git push
