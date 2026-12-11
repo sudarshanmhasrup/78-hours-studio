@@ -455,8 +455,8 @@
       $("kindAlbum").checked = album;
       $("trackLbl").textContent = album ? "Favorite track" : "Song";
       $("sheetH").textContent = album ? "Album" : "Song";
-      if (album) { $("sheetMore").open = true; if (S.label === "Song of the day") { S.label = "Album of the week"; $("label").value = S.label; } }
-      else if (S.label === "Album of the week") { S.label = "Song of the day"; $("label").value = S.label; }
+      if (album) { $("sheetMore").open = true; if (S.label === "Song of the day") { S.label = "Full Listen"; $("label").value = S.label; } }
+      else if (S.label === "Full Listen") { S.label = "Song of the day"; $("label").value = S.label; }
       minisKey = ""; render(); updateBar();
     }
     el("kindAlbum").addEventListener("change", function () { setKind(this.checked); });
