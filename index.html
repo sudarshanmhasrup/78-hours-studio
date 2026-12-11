@@ -18,7 +18,7 @@ window.addEventListener("error", function (e) {
 });
 </script>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="layouts.css?v=27">
+<link rel="stylesheet" href="layouts.css?v=28">
 <style>
 :root{--ink:#0b0b0d;--panel:#16161a;--line:#2a2a30;--paper:#ece7df;--mute:#9a96a0;--hi:#b9a6ff}
 *{box-sizing:border-box}
@@ -144,6 +144,8 @@ details{border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;color:var(--mute);font-size:14px}
 details[open] summary{margin-bottom:10px}
 details .grid{display:grid;gap:10px}
+#albumTracks{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto;margin:8px 0}
+#albumTracks .trk{text-align:left;white-space:normal}
 .ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;font-size:15px}
 .ghost input{display:none}
 .ghost input#kindAlbum{display:inline-block;width:20px;height:20px;vertical-align:middle;accent-color:#b9a6ff;margin-right:8px}
@@ -158,7 +160,7 @@ details .grid{display:grid;gap:10px}
 <body>
 <div id="app">
   <header id="top">
-    <h1>Liner Notes <small style="font:11px DM Sans,sans-serif;letter-spacing:.1em;color:var(--mute)">v27</small></h1>
+    <h1>Liner Notes <small style="font:11px DM Sans,sans-serif;letter-spacing:.1em;color:var(--mute)">v28</small></h1>
     <button class="icon story-only" id="safeBtn" type="button" aria-label="Show Instagram safe area" title="Show what Instagram covers">
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="1" width="12" height="16" rx="2"/><path d="M3 4.5h12M3 13h12" stroke-dasharray="2 2"/></svg>
     </button>
@@ -229,8 +231,9 @@ details .grid{display:grid;gap:10px}
 <div id="sheet" role="dialog" aria-label="Song">
   <h2 id="sheetH">Song</h2>
   <label class="ghost"><input type="checkbox" id="kindAlbum"> Album post (type the album, pick a favorite track)</label>
-  <button class="big" id="paste" type="button">Paste song link</button>
-  <input type="url" id="link" placeholder="or paste a YouTube Music link here" inputmode="url" aria-label="YouTube Music link">
+  <button class="big" id="paste" type="button">Paste song or album link</button>
+  <input type="url" id="link" placeholder="or paste a song or album link here" inputmode="url" aria-label="YouTube Music link">
+  <div id="albumTracks" hidden></div>
   <p class="hint">Tip: in YouTube Music tap Share and pick Liner Notes. It fills in by itself.</p>
   <div class="two">
     <label class="f"><span id="trackLbl">Song</span><input type="text" id="title" autocomplete="off"></label>
@@ -256,7 +259,7 @@ details .grid{display:grid;gap:10px}
 
 <script src="vendor/html-to-image.js"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="planner.js?v=27"></script>
-<script src="app.js?v=27"></script>
+<script src="planner.js?v=28"></script>
+<script src="app.js?v=28"></script>
 </body>
 </html>
