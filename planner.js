@@ -236,7 +236,7 @@
   function load(i) {
     P.idx = i; var it = P.items[i];
     S.mode = "story"; S.weekList = null;
-    S.title = it.title; S.artist = it.artist; S.album = ""; S.place = ""; S.date = it.date;
+    S.kind = "song"; S.title = it.title; S.artist = it.artist; S.album = ""; S.place = ""; S.date = it.date;
     S.photoImg = it.photoImg; S.coverImg = it.coverImg; S.layout = it.layout; S.color = it.color;
     A.processPhoto(); A.processCover(); A.render();
     $("planDay").textContent = "Day " + (i + 1) + " of " + P.items.length;
