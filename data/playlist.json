@@ -1,6 +1,6 @@
 {
   "playlistId": "PLAMB__mjd5RU",
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "songs": [
     {
       "videoId": "spd_1Bv87Ro",
@@ -36,6 +36,26 @@
       "videoId": "hB2nYEUugM8",
       "title": "Slow Burn",
       "artist": "Release"
+    },
+    {
+      "videoId": "6tx5LKDNxr4",
+      "title": "Innocence",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "vB2v2-vy5Nc",
+      "title": "Everything You Are",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "G_xCqf51zwk",
+      "title": "Run It",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "wnH3mwCMSyw",
+      "title": "Monsters",
+      "artist": "Midnight Kids"
     }
   ]
 }
