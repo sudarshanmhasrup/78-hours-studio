@@ -75,3 +75,5 @@
 .stage mark.hl-glow{color:#fff;font-weight:700;text-shadow:0 0 .3em var(--acc),0 0 .9em var(--acc)}
 .stage .print mark.hl-colour,.stage .rcpt mark.hl-colour{color:#15121c;background:var(--acc);padding:.02em .2em;border-radius:.18em}
 .stage .print mark.hl-glow,.stage .rcpt mark.hl-glow{color:#15121c;text-shadow:none;background:var(--acc);padding:.02em .2em;border-radius:.18em}
+
+.stage .lab:empty{display:none}

@@ -18,7 +18,7 @@ window.addEventListener("error", function (e) {
 });
 </script>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="layouts.css?v=30">
+<link rel="stylesheet" href="layouts.css?v=31">
 <style>
 :root{--ink:#0b0b0d;--panel:#16161a;--line:#2a2a30;--paper:#ece7df;--mute:#9a96a0;--hi:#b9a6ff}
 *{box-sizing:border-box}
@@ -162,7 +162,7 @@ details .grid{display:grid;gap:10px}
 <body>
 <div id="app">
   <header id="top">
-    <h1>Liner Notes <small style="font:11px DM Sans,sans-serif;letter-spacing:.1em;color:var(--mute)">v30</small></h1>
+    <h1>Liner Notes <small style="font:11px DM Sans,sans-serif;letter-spacing:.1em;color:var(--mute)">v31</small></h1>
     <button class="icon story-only" id="safeBtn" type="button" aria-label="Show Instagram safe area" title="Show what Instagram covers">
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="1" width="12" height="16" rx="2"/><path d="M3 4.5h12M3 13h12" stroke-dasharray="2 2"/></svg>
     </button>
@@ -243,6 +243,7 @@ details .grid{display:grid;gap:10px}
   </div>
   <label class="f">Caption (optional): a line or a long paragraph<textarea id="note" rows="4" maxlength="1200" placeholder="Write what this song means to you..."></textarea><span class="hint" id="noteCount">0 / 1200</span></label>
   <div class="f" style="display:grid;gap:6px;font-size:13px;color:var(--mute)">Highlight, so people read it<div class="hlrow" id="hlRow"><button type="button" class="pill" data-v="marker">Marker</button><button type="button" class="pill" data-v="underline">Underline</button><button type="button" class="pill" data-v="colour">Colour</button><button type="button" class="pill" data-v="glow">Glow</button><button type="button" class="pill" data-v="off">Off</button></div><span class="hint">Put *stars* around the words to highlight. No stars: the first sentence is highlighted.</span></div>
+  <label class="ghost" style="text-align:left"><input type="checkbox" id="showLabel" style="display:inline-block;width:20px;height:20px;vertical-align:middle;accent-color:#b9a6ff;margin-right:8px">Show the label line (like &ldquo;Song of the day&rdquo;)</label>
   <details id="sheetMore">
     <summary>More (album, place, label, date, cover)</summary>
     <div class="grid">
@@ -263,7 +264,7 @@ details .grid{display:grid;gap:10px}
 
 <script src="vendor/html-to-image.js"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="planner.js?v=30"></script>
-<script src="app.js?v=30"></script>
+<script src="planner.js?v=31"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>

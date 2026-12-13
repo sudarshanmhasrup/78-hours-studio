@@ -20,7 +20,7 @@
 
   var S = {
     mode: "story", layout: "1", color: "violet",
-    kind: "song", title: "", artist: "", album: "", place: "", label: "Song of the day", note: "", capLayout: "c1", hl: "marker",
+    kind: "song", title: "", artist: "", album: "", place: "", label: "Song of the day", note: "", capLayout: "c1", hl: "marker", showLabel: true,
     date: new Date(), photoImg: null, coverImg: null,
     photo: "", cover: "", coverg: "", safe: true, night: false
   };
@@ -40,7 +40,7 @@
   function T() { return esc(TS()); }
   function AR() { return esc(S.artist || "Artist"); }
   function A() { return esc(S.artist || "Artist") + (S.kind === "album" && S.title ? " · Fav: " + esc(S.title) : ""); }
-  function L() { return esc(S.label); }
+  function L() { return S.showLabel ? esc(S.label) : ""; }
   function AL() { return esc(S.album || S.artist || ""); }
   function words(t, n) {
     // split the title into n lines, balanced by length
@@ -254,7 +254,7 @@
   Object.keys(MORE).forEach(function (k) { DRAW[k] = MORE[k]; });
 
   /* ---------- caption posts: a song plus a line or a long paragraph ---------- */
-  var CAPS = [["c1", "Note"], ["c2", "Paper"], ["c3", "Serif quote"], ["c4", "Glass"], ["c5", "Receipt"]];
+  var CAPS = [];
   function capOn() { return !!S.note && S.mode === "story" && !document.body.classList.contains("plan"); }
   // *words* are highlighted. With no stars, the first sentence is.
   function noteHtml() {
@@ -265,47 +265,18 @@
     var out = esc(t).replace(/\*([^*\n]+)\*/g, function (a, w) { return h && h !== "off" ? '<mark class="hl hl-' + h + '">' + w + "</mark>" : w; });
     return out.replace(/\n/g, "<br>");
   }
-  // Text gets smaller as it gets longer, so a line is huge and a paragraph still fits.
-  function noteSize(big) {
-    var n = S.note.trim().length, f = big ? 1 : 0.86;
-    var px = n <= 60 ? 92 : n <= 140 ? 70 : n <= 280 ? 56 : n <= 520 ? 44 : n <= 800 ? 37 : 32;
-    return Math.round(px * f);
+  // Caption post: the chosen layout, shrunk into a card at the top, with the caption under it.
+  function drawCaption() {
+    var n = S.note.trim().length, sc = n <= 100 ? 0.6 : n <= 300 ? 0.5 : 0.4;
+    var w = Math.round(1080 * sc), h = Math.round(1920 * sc), top = 262, left = Math.round((1080 - w) / 2);
+    var tTop = top + h + 40, tH = 1570 - tTop, tW = 900;
+    var eff = n + (S.note.match(/\n/g) || []).length * 40;
+    var px = Math.max(30, Math.min(80, Math.floor(Math.sqrt(tW * tH / (Math.max(eff, 1) * 1.0)))));
+    return BG + '<div class="a" style="inset:0;background:rgba(0,0,0,.66)"></div>' +
+      '<div class="a" style="left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px;overflow:hidden;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.7)">' +
+      '<div style="position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(' + sc + ');transform-origin:0 0">' + DRAW[S.layout]() + "</div></div>" +
+      '<div class="a" style="left:90px;right:90px;top:' + tTop + 'px;height:' + tH + 'px;overflow:hidden"><div style="font-size:' + px + 'px;line-height:1.3;font-weight:500">' + noteHtml() + "</div></div>";
   }
-  var capHead = function () { return '<div class="lab">' + L() + '</div>'; };
-  var capSong = function (dark) {
-    return '<div style="display:flex;align-items:center;gap:28px"><div class="cv" style="width:150px;flex:none;box-shadow:0 12px 36px rgba(0,0,0,.5)"></div><div style="min-width:0"><div class="bb" style="font-size:64px">' + T() + '</div><div class="tiny" style="margin-top:10px;font-size:26px' + (dark ? ";color:#6a6474" : "") + '">' + A() + '</div></div></div>';
-  };
-  var CAPDRAW = {
-    "c1": function () { // note: photo, song row, text
-      return BG + '<div class="a" style="inset:0;background:rgba(0,0,0,.5)"></div>' + SB +
-        '<div class="a" style="left:80px;right:80px;top:290px">' + capHead() + '<div style="margin-top:30px">' + capSong() + '</div></div>' +
-        '<div class="a" style="left:80px;right:80px;top:640px;height:940px;overflow:hidden"><div style="font-size:' + noteSize(true) + 'px;line-height:1.28;font-weight:500">' + noteHtml() + "</div></div>";
-    },
-    "c2": function () { // paper: the note on a paper print
-      return BG + '<div class="a" style="inset:0;background:rgba(0,0,0,.45)"></div>' +
-        '<div class="a print" style="left:90px;right:90px;top:290px;height:1290px;padding:60px 60px 40px;color:#15121c;overflow:hidden">' +
-        '<div class="mono" style="font-size:24px;letter-spacing:.25em;text-transform:uppercase;color:#6a6474">' + L() + '</div><div style="margin-top:26px">' + capSong(true) + '</div>' +
-        '<div style="border-top:3px dashed #b9b2c4;margin:36px 0 32px"></div><div class="mono" style="font-size:' + Math.round(noteSize(false) * 0.82) + 'px;line-height:1.5;color:#15121c">' + noteHtml() + "</div></div>";
-    },
-    "c3": function () { // serif quote on a coloured wash
-      return '<div class="a" style="inset:0;background:radial-gradient(ellipse 90% 55% at 50% 30%,' + rgba(COLORS[S.color].tint || "#555555", .5) + ',transparent 70%),' + COLORS[S.color].deep + '"></div>' +
-        '<div class="a serif" style="left:80px;top:250px;font-size:240px;line-height:1;color:var(--acc)">&ldquo;</div>' +
-        '<div class="a" style="left:90px;right:90px;top:480px;height:880px;overflow:hidden"><div class="serif" style="font-size:' + Math.round(noteSize(true) * 1.15) + 'px;line-height:1.2">' + noteHtml() + "</div></div>" +
-        '<div class="a" style="left:90px;right:90px;top:1400px;height:180px;border-top:3px solid var(--acc);padding-top:26px">' + capSong() + "</div>";
-    },
-    "c4": function () { // glass panel over the photo
-      return BG + SB +
-        '<div class="a glass" style="left:70px;right:70px;top:290px;height:1290px;padding:56px;overflow:hidden">' + capHead() + '<div style="margin-top:26px">' + capSong() + '</div>' +
-        '<div style="border-top:2px solid rgba(255,255,255,.25);margin:34px 0 30px"></div><div style="font-size:' + noteSize(false) + 'px;line-height:1.3">' + noteHtml() + "</div></div>";
-    },
-    "c5": function () { // receipt
-      return BG + '<div class="a" style="inset:0;background:rgba(0,0,0,.5)"></div>' +
-        '<div class="a rcpt" style="left:150px;right:150px;top:290px;height:1290px;overflow:hidden"><div class="mono" style="text-align:center;font-size:30px;letter-spacing:.3em;text-transform:uppercase">The 78 Hours</div><div class="dash"></div>' +
-        '<div class="mono"><div class="row"><span>' + L() + '</span><span>' + fmtDate(S.date) + '</span></div><div class="row"><span>' + T() + '</span><span>' + AR() + '</span></div></div><div class="dash"></div>' +
-        '<div class="mono" style="font-size:' + Math.round(noteSize(false) * 0.72) + 'px;line-height:1.55">' + noteHtml() + '</div></div>';
-    }
-  };
-  Object.keys(CAPDRAW).forEach(function (k) { DRAW[k] = CAPDRAW[k]; });
 
   function drawWeek() {
     var h = S.weekList || history().slice(-7);
@@ -345,7 +316,7 @@
     var week = S.mode !== "story";
     setVars();
     stage.style.height = week ? "1350px" : "1920px";
-    stage.innerHTML = (S.mode === "main" ? drawMain() : week ? drawWeek() : DRAW[capOn() ? S.capLayout : S.layout]()) + (S.night ? '<div class="midnight"></div><div class="midnight2"></div>' : '') + '<div class="grain' + (S.night ? ' heavy' : '') + '"></div>';
+    stage.innerHTML = (S.mode === "main" ? drawMain() : week ? drawWeek() : (capOn() ? drawCaption() : DRAW[S.layout]())) + (S.night ? '<div class="midnight"></div><div class="midnight2"></div>' : '') + '<div class="grain' + (S.night ? ' heavy' : '') + '"></div>';
     $("safe").hidden = !S.safe || week;
     document.body.classList.toggle("week", week);
     renderMinis();
@@ -354,8 +325,8 @@
   }
   var minisKey = "";
   function renderMinis() {
-    var cap = capOn(), list = cap ? CAPS : LAYOUTS, cur = cap ? S.capLayout : S.layout;
-    var key = [S.night, S.photo.length, S.cover.length, S.color, S.kind, S.title, S.artist, S.album, S.place, S.label, S.note, S.hl, cap].join("|");
+    var cap = false, list = LAYOUTS, cur = S.layout;
+    var key = [S.night, S.photo.length, S.cover.length, S.color, S.kind, S.title, S.artist, S.album, S.place, S.label, S.note, S.hl, S.showLabel, cap].join("|");
     var strip = $("layouts");
     if (strip.getAttribute("data-set") !== (cap ? "c" : "s")) {
       strip.setAttribute("data-set", cap ? "c" : "s"); strip.scrollLeft = 0; minisKey = "";
@@ -380,10 +351,10 @@
     stage.style.transform = "scale(" + sc + ")";
   }
   function remember() {
-    try { localStorage.setItem("s78.prefs", JSON.stringify({ layout: S.layout, capLayout: S.capLayout, hl: S.hl, color: S.color, safe: S.safe, night: S.night })); } catch (e) { }
+    try { localStorage.setItem("s78.prefs", JSON.stringify({ layout: S.layout, capLayout: S.capLayout, hl: S.hl, showLabel: S.showLabel, color: S.color, safe: S.safe, night: S.night })); } catch (e) { }
   }
   function recall() {
-    try { var p = JSON.parse(localStorage.getItem("s78.prefs") || "{}"); if (p.layout && DRAW[p.layout]) S.layout = p.layout; if (p.capLayout && DRAW[p.capLayout]) S.capLayout = p.capLayout; if (/^(off|marker|underline|colour|glow)$/.test(p.hl)) S.hl = p.hl; if (COLORS[p.color]) S.color = p.color; if (typeof p.safe === "boolean") S.safe = p.safe; if (typeof p.night === "boolean") S.night = p.night; } catch (e) { }
+    try { var p = JSON.parse(localStorage.getItem("s78.prefs") || "{}"); if (p.layout && DRAW[p.layout]) S.layout = p.layout; if (p.capLayout && DRAW[p.capLayout]) S.capLayout = p.capLayout; if (typeof p.showLabel === "boolean") S.showLabel = p.showLabel; if (/^(off|marker|underline|colour|glow)$/.test(p.hl)) S.hl = p.hl; if (COLORS[p.color]) S.color = p.color; if (typeof p.safe === "boolean") S.safe = p.safe; if (typeof p.night === "boolean") S.night = p.night; } catch (e) { }
   }
 
   /* ---------- history (for the weekly post) ---------- */
@@ -492,7 +463,7 @@
       .then(function () { return htmlToImage.toBlob(stage, opts); }); // second pass: images are decoded by now
   }
   function fileName() {
-    var base = S.mode === "week" ? "week-" + fmtDate(S.date) : (S.title || "story") + "-" + (capOn() ? S.capLayout : S.layout) + "-" + S.color;
+    var base = S.mode === "week" ? "week-" + fmtDate(S.date) : (S.title || "story") + "-" + S.layout + (capOn() ? "-caption" : "") + "-" + S.color;
     return base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";
   }
   function exportImg(share) {
@@ -543,7 +514,7 @@
     });
     el("layouts").addEventListener("click", function (e) {
       var b = e.target.closest(".mini"); if (!b) return;
-      if (capOn()) S.capLayout = b.getAttribute("data-v"); else S.layout = b.getAttribute("data-v"); render();
+      S.layout = b.getAttribute("data-v"); render();
     });
 
     el("songBtn").addEventListener("click", openSheet);
@@ -564,6 +535,8 @@
     function showHl() { [].forEach.call($("hlRow").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === S.hl); }); }
     el("hlRow").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.hl = b.getAttribute("data-v"); showHl(); render(); });
     showHl();
+    $("showLabel").checked = S.showLabel;
+    el("showLabel").addEventListener("change", function () { S.showLabel = this.checked; minisKey = ""; render(); });
     function setKind(album) {
       S.kind = album ? "album" : "song";
       $("kindAlbum").checked = album;
