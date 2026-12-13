@@ -1,6 +1,6 @@
 {
   "playlistId": "PLAMB__mjd5RU",
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "songs": [
     {
       "videoId": "spd_1Bv87Ro",
@@ -55,6 +55,11 @@
     {
       "videoId": "wnH3mwCMSyw",
       "title": "Monsters",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "yp4XVqbiaFg",
+      "title": "Higher",
       "artist": "Midnight Kids"
     }
   ]
