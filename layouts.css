@@ -77,3 +77,6 @@
 .stage .print mark.hl-glow,.stage .rcpt mark.hl-glow{color:#15121c;text-shadow:none;background:var(--acc);padding:.02em .2em;border-radius:.18em}
 
 .stage .lab:empty{display:none}
+
+/* caption posts: the layout's own full-frame backgrounds are hidden, the shared background shows through */
+.stage .capwrap>.bg,.stage .capwrap>.shade-b,.stage .capwrap>.shade-t,.stage .capwrap>[style*="inset:0"]{display:none}

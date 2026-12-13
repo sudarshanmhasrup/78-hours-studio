@@ -265,16 +265,14 @@
     var out = esc(t).replace(/\*([^*\n]+)\*/g, function (a, w) { return h && h !== "off" ? '<mark class="hl hl-' + h + '">' + w + "</mark>" : w; });
     return out.replace(/\n/g, "<br>");
   }
-  // Caption post: the chosen layout, shrunk into a card at the top, with the caption under it.
+  // Caption post: one frame. The chosen layout is drawn smaller on the same background, and the caption sits under it.
   function drawCaption() {
-    var n = S.note.trim().length, sc = n <= 100 ? 0.6 : n <= 300 ? 0.5 : 0.4;
-    var w = Math.round(1080 * sc), h = Math.round(1920 * sc), top = 262, left = Math.round((1080 - w) / 2);
-    var tTop = top + h + 40, tH = 1570 - tTop, tW = 900;
+    var n = S.note.trim().length, sc = n <= 100 ? 0.62 : n <= 300 ? 0.52 : 0.42;
+    var top = Math.round(250 - 250 * sc), tTop = Math.round(top + 1590 * sc + 30), tH = 1570 - tTop, tW = 900;
     var eff = n + (S.note.match(/\n/g) || []).length * 40;
-    var px = Math.max(30, Math.min(80, Math.floor(Math.sqrt(tW * tH / (Math.max(eff, 1) * 1.0)))));
-    return BG + '<div class="a" style="inset:0;background:rgba(0,0,0,.66)"></div>' +
-      '<div class="a" style="left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px;overflow:hidden;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.7)">' +
-      '<div style="position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(' + sc + ');transform-origin:0 0">' + DRAW[S.layout]() + "</div></div>" +
+    var px = Math.max(30, Math.min(80, Math.floor(Math.sqrt(tW * tH / Math.max(eff, 1)))));
+    return BG + '<div class="a" style="inset:0;background:rgba(0,0,0,.55)"></div>' + SB +
+      '<div class="capwrap" style="position:absolute;left:0;top:' + top + 'px;width:1080px;height:1920px;transform:scale(' + sc + ');transform-origin:50% 0">' + DRAW[S.layout]() + "</div>" +
       '<div class="a" style="left:90px;right:90px;top:' + tTop + 'px;height:' + tH + 'px;overflow:hidden"><div style="font-size:' + px + 'px;line-height:1.3;font-weight:500">' + noteHtml() + "</div></div>";
   }
 
