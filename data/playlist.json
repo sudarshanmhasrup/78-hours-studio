@@ -1,7 +1,17 @@
 {
   "playlistId": "PLAMB__mjd5RU",
-  "updated": "2026-12-13",
+  "updated": "2026-12-16",
   "songs": [
+    {
+      "videoId": "6tx5LKDNxr4",
+      "title": "Innocence",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "vB2v2-vy5Nc",
+      "title": "Everything You Are",
+      "artist": "Midnight Kids"
+    },
     {
       "videoId": "spd_1Bv87Ro",
       "title": "One More Night (feat. Madison Watkins)",
@@ -28,23 +38,13 @@
       "artist": "Midnight Kids"
     },
     {
-      "videoId": "nRbpj_M8bR0",
-      "title": "Keep It Complicated",
-      "artist": "Midnight Kids"
-    },
-    {
       "videoId": "hB2nYEUugM8",
       "title": "Slow Burn",
       "artist": "Release"
     },
     {
-      "videoId": "6tx5LKDNxr4",
-      "title": "Innocence",
-      "artist": "Midnight Kids"
-    },
-    {
-      "videoId": "vB2v2-vy5Nc",
-      "title": "Everything You Are",
+      "videoId": "nRbpj_M8bR0",
+      "title": "Keep It Complicated",
       "artist": "Midnight Kids"
     },
     {
@@ -60,6 +60,26 @@
     {
       "videoId": "yp4XVqbiaFg",
       "title": "Higher",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "dATC1GsK9Kw",
+      "title": "Find Our Way (Night Drive Edit)",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "3Pop4JEPdRI",
+      "title": "Serious (with Matthew Koma)",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "Jd8ArBeXV1I",
+      "title": "Those Were The Days",
+      "artist": "Midnight Kids"
+    },
+    {
+      "videoId": "5wuADwDiivU",
+      "title": "Find Our Way",
       "artist": "Midnight Kids"
     }
   ]
