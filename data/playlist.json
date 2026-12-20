@@ -1,6 +1,6 @@
 {
   "playlistId": "PLAMB__mjd5RU",
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "songs": [
     {
       "videoId": "6tx5LKDNxr4",
@@ -83,11 +83,6 @@
       "artist": "Midnight Kids"
     },
     {
-      "videoId": "tSAS22YbPLQ",
-      "title": "Baby",
-      "artist": "The Chainsmokers"
-    },
-    {
       "videoId": "u28yyR-WSCY",
       "title": "Never Let Go",
       "artist": "In Color"
@@ -155,6 +150,11 @@
     {
       "videoId": "B2o5Buoz-IU",
       "title": "behere.4u",
+      "artist": "PRETTY BLEAK"
+    },
+    {
+      "videoId": "eil-DPPbeM0",
+      "title": "something's wrong with me",
       "artist": "PRETTY BLEAK"
     }
   ]
