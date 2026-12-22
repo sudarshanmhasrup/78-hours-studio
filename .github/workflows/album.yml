@@ -27,8 +27,8 @@ jobs:
           PLAYLIST_ID: ${{ inputs.playlist }}
       - name: Save the album
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Sudarshan Mhasrup"
+          git config user.email "hello@sudarshanmhasrup.com"
           git add data/album.json
           git commit -m "Read album" || exit 0
           git pull --rebase

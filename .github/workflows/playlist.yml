@@ -26,8 +26,8 @@ jobs:
           if git diff --quiet -- data/playlist.json && git ls-files --error-unmatch data/playlist.json >/dev/null 2>&1; then
             echo "No change"; exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Sudarshan Mhasrup"
+          git config user.email "hello@sudarshanmhasrup.com"
           git add data/playlist.json
           git commit -m "Update playlist"
           git pull --rebase
